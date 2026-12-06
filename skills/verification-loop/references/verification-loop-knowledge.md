@@ -2,7 +2,7 @@
 
 `SKILL.md` の手順を補う判断知識をまとめる。手順に書いたことは繰り返さない。
 
-テンプレートとスクリプト: [review-scorecard](../assets/review-scorecard-template.md) / [impl-report](../assets/impl-report-template.md) / [verify-report](../assets/verify-report-template.md) / [report](../assets/report-template.md) / [errors-entry](../assets/errors-entry-template.md) / [defaults.yaml](../config/defaults.yaml) / [check_evidence.py](../scripts/check_evidence.py)
+テンプレートとスクリプト: [review-scorecard](../assets/review-scorecard-template.md) / [impl-report](../assets/impl-report-template.md) / [verify-report](../assets/verify-report-template.md) / [report](../assets/report-template.md) / [errors-entry](../assets/errors-entry-template.md) / [defaults.yaml](../config/defaults.yaml) / [check_evidence.py](../scripts/check_evidence.py) / [watch_round.py](../scripts/watch_round.py)
 
 `config/` には実行時の既定値だけを置き、判断知識はこの資料に置く。
 
@@ -110,6 +110,15 @@ SKILL.md の手順 7〜9 に加えて渡す。
 - 基準自体の変更（スコープ変更）が必要と分かった
 
 打ち切り時は、成果物・未完了項目・再開手順を示す。
+
+## 担当の止まりを見張る
+
+外部 CLI に任せた担当は、終わるまで親に何も返さない。止まっていても、親が見に行かない限り気づけない。
+
+- 標準入力を閉じて起動する（`codex exec ... < /dev/null`）。開いたままだと入力を待ち続けて終わらないことがある
+- 起動した PID を `scripts/watch_round.py --pid <PID> --round-dir <ラウンドディレクトリ> [--stall-min 20]` に渡し、バックグラウンドで動かす。依存は Python 3 の標準ライブラリだけ
+- 終了コード 0 は担当が終わった。1 は、担当が生きたままラウンドディレクトリの下のどのファイルも `--stall-min` 分更新されなかった。1 なら、担当のログの末尾とプロセスの状態を見て、止めて起動し直すか続けるかを決める。続けるなら見張りも起動し直す
+- 名前でプロセスを探さない（`pgrep -f "codex exec"`）。同じ文字列を含む親シェルや別セッションのプロセスまで拾い、終わったことに気づけない
 
 ## 合格後の変更
 
