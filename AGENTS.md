@@ -90,6 +90,7 @@ hook に移すのは、例外がなく、許可か拒否かではっきり分か
 - `skills/<skill-name>/` は APM の subdirectory package として個別に導入する
 - Cursor 向け skill は APM 標準の `.agents/skills/` へ展開される
 - Claude Code 向け skill は APM 標準の `.claude/skills/` へ展開される
+- このリポジトリ自身の展開先は、`skills/` を変えても自動では変わらない。`mise run skills:sync` で同期する
 
 ## 完了条件
 

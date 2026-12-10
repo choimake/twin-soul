@@ -105,7 +105,7 @@ mise run ci:apm
 期待する結果:
 
 - [`mise.toml`](mise.toml) の `ci:lint` にある検査がすべて成功する
-- APM の `skill` 同期（`apm install`）と監査が成功する
+- APM の `skill` 同期（`mise run skills:sync` と同じ処理）と監査が成功する
 - このリポジトリは組織共通の APM 監査ポリシーを使わないため、監査では `--no-policy` を指定する
 
 ## リポジトリ構成
@@ -116,7 +116,7 @@ mise run ci:apm
 - `specs/`: 現在の構成と運用仕様
 - `decisions/`: 大きな判断の記録
 - `memory/`: エージェント作業のローカル記録（gitignore、共有しない）
-- `scripts/`: `ci/`（ローカル静的チェック）と `hooks/`（main checkout 編集の防御）の補助スクリプト
+- `scripts/`: `ci/`（ローカル静的チェック）と `hooks/`（main checkout 編集の防御）の補助スクリプト、`sync-skills.sh`（`skills/` を展開先に同期）
 
 `skill` は `skills/<skill-name>/SKILL.md` を起点にし、必要なときだけ `assets/`、`references/`、`scripts/` を足します。`skill` 内の判断観点や補助知識は各 `skill` 配下の `references/` に置き、リポジトリ全体の横断方針を置くトップレベル `rules/` とは分けて扱います。`references/` 配下の下位構成は `skill` ごとに決めてよく、たとえば `universal-code-reviewer` では個別ルール群を `references/rules/` に置きます。
 

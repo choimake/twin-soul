@@ -80,9 +80,13 @@ dependencies:
 
 ローカルで skill を書くときにも、ルートの `apm.yml` は Skill collection として扱う。`dependencies.apm` に `path: ./skills/...` を列挙すると、remote package として導入されたときに利用先のファイルシステム上のローカルパス依存と見なされるため使わない。
 
+依存の宣言が無いので、このリポジトリで `apm install` を実行しても skill は展開されない。`.claude/skills/` と `.agents/skills/` は次で同期する。
+
 ```bash
-apm install --target cursor,claude
+mise run skills:sync
 ```
+
+[`scripts/sync-skills.sh`](../scripts/sync-skills.sh) が展開先を空にし、作業中の `skills/` の写しを APM で入れ直す。
 
 ## 管理方式
 
@@ -110,7 +114,7 @@ skill 内の `references/`、`assets/`、`scripts/` などの下位構成は展�
 ## 更新フロー
 
 1. `twin-soul` 側の `skills/` を更新する
-2. このリポジトリで `mise run ci:apm` を実行する（クリーン環境では `apm install --dry-run` のみだと展開先が無く audit が失敗するため、`ci:apm` は実インストール後に audit する）
+2. このリポジトリで `mise run ci:apm` を実行する（skill を展開先に同期してから audit する）
 3. 利用先リポジトリごとに `apm update` を実行する（確認プロンプトを出さずに回すときは `apm update --yes`）
 
 ## トラブルシューティング
