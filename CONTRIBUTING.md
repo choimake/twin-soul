@@ -27,16 +27,16 @@ mise run ci:lint
 mise run ci:apm
 ```
 
-ローカル編集との互換を保つため、展開済み `skill` のコピーを更新する場合は、次を実行します。
+手元のエージェントに今の `skills/` を使わせたいときは、展開済み `skill` のコピーを同期します。`apm install` だけでは展開されません。
 
 ```bash
-APM_LEGACY_SKILL_PATHS=1 apm install --target cursor,claude
+mise run skills:sync
 ```
 
 期待結果:
 
 - [`mise.toml`](mise.toml) の `ci:lint` にある検査がすべて成功する
-- APM の `skill` 同期（`apm install`）と監査が成功する
+- APM の `skill` 同期（`mise run skills:sync` と同じ処理）と監査が成功する
 - このリポジトリでは組織共通の APM 監査ポリシーを使わないため、`--no-policy` を指定する
 - 生成された `skill` ディレクトリは `skills/` から再生成でき、Git 管理外のまま残る
 

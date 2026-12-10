@@ -93,9 +93,11 @@ CI は main への push と main 向け PR で走り、feature ブランチへ�
 cd <root-path>
 git pull origin main
 git worktree remove .worktrees/wt-<name>
-git branch -d <scope>/<short-name>
+git branch -D <scope>/<short-name>
 git remote prune origin
 ```
+
+squash マージしたブランチは `-d` だと断られることがあるので、PR がマージ済みだと確かめてから `-D` で消す。
 
 PR merge とリモートブランチ削除は人間が確認して実行する。人間が `gh pr merge --delete-branch` を使う場合は、merge とリモートブランチ削除を同時にできる。
 

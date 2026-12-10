@@ -112,7 +112,7 @@ touch .agents/skills/.gitkeep
 .cursor/skills/
 ```
 
-展開先ディレクトリは `apm install` で作られるため、`.gitkeep` は不要。
+展開先ディレクトリは `mise run skills:sync` で作られるため、`.gitkeep` は不要。
 
 ## よくある間違い
 
