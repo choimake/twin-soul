@@ -136,7 +136,6 @@ mise run ci:apm
 - **cloudflare-security-baseline**: Cloudflare 構築時の最低限のセキュリティ対策と請求・使用量の通知をチェックリストで確認する
 - **consensus-investigation**: 同一の調査・レビューを複数のサブエージェントに独立実行させ、指摘の出現数で確度を付けて統合報告する（調査系 skill と併用できる）
 - **decision-records**: Decision Record (DR) や ADR の新規追加、更新、supersede 判断、下書き作成を整理する
-- **drawio-architecture**: 構成を書いた元データ（yaml など）に基づく native draw.io 構成図の描画・視覚確認。個別導入時は APM が draw.io MCP も入れる
 - **eli5**: 前提知識ゼロでもわかるように、大きな絵と少ない言葉で説明する
 - **gap-analysis**: PRD と検証・調査結果を突き合わせ、実現可否と根拠を整理する
 - **gcp-security-baseline**: GCP 構築時の最低限のセキュリティ・コスト対策をチェックリストで確認する
@@ -146,7 +145,6 @@ mise run ci:apm
 - **multi-model-debate**: 1つの議題について、異なるモデルの議論役（2〜3席）に案を出させ、互いの案を批評・改訂させてから、推奨案と代替案にまとめる
 - **pbi**: プロダクトバックログアイテム（PBI）用 Markdown の起案・レビューをし、受入基準・合意可能な検証・スコープを品質ゲートする
 - **planner**: 計画ファイルの品質を確認し、必須項目の強制、AI 自動レビュー、Web 検索統合を扱う
-- **pragmatic-architect**: プロジェクト固有の Core / Details、依存方向、Legacy Baseline を対話で整理し、中核定義の草案を作る（一般的なコードレビュー用ではない）
 - **readme**: README をプロジェクトの入口ドキュメントとしてレビュー、作成、改稿する
 - **requirements-definition**: 小規模プロダクト向けの要求定義を整理・レビューする
 - **skill-creator**: Agent Skill の新規作成、改稿、分割、保存方針の整理を扱う
