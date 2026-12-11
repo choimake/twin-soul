@@ -185,10 +185,6 @@
 - secrets / PII をログに含みそう
 - 影響範囲が大きく、実行時間や rate limit が読めない
 
-### scripts を追加しない既定
-
-この skill 自体には `scripts/` を原則追加しない。対象プロジェクトごとに言語、DB、cloud provider、ログ形式が異なるため、まずは手順、判断基準、実行手順書テンプレートとして提供する。繰り返し同じ形式の migration script を生成・検証する必要が出た時点で、補助 script の追加を検討する。
-
 ## 参考にしたベストプラクティス
 
 - [AWS Well-Architected: Use runbooks](https://docs.aws.amazon.com/wellarchitected/latest/operational-excellence-pillar/ops_ready_to_support_use_runbooks.html)

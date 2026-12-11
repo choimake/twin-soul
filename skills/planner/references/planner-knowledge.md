@@ -122,4 +122,4 @@ plan file を書かず **調査メモのみ** 返す場合もある（`draft` �
 対象が決まったら:
 
 - Web 検索を実行する場合は、検索クエリを明示する
-- レビュー結果は findings first を維持し、概要は必要最小限に留める
+- レビュー結果は [../assets/review-output-template.md](../assets/review-output-template.md) の形で返し、概要はステータスと件数だけにする

@@ -6,7 +6,7 @@
 ## YYYY-MM-DD
 
 - **タスク種別**: [例: ドキュメント実装 / 設定追加 / 機能実装]
-- **エラー種別**: [hallucination / format_error / context_drift / tool_failure / その他]
+- **エラー種別**: [hallucination / format_error / context_drift / tool_failure / instruction_error / false_positive / verification_gap / その他]
 - **状況**: [1行で何が起きたか]
 - **適用した対策**: [次の同種タスクの指示へ書き足す対策]
 - **状態**: 未解消 / 対策の定着を監視中

@@ -23,7 +23,7 @@ description: >-
 
 1. 対象 plan を特定。既存 plan file の `@path` があれば優先、なければ新規作成として扱う。
 2. 依頼が相談・方法論系か実装 plan 系かを判定。相談系は [references/planner-knowledge.md](references/planner-knowledge.md) の方法論フローに従い、実装 plan・変更ファイル一覧はスコープ外と明示する。
-3. 実装 plan でも、1〜2 ファイルでやり方が自明なら plan を書かず、その旨を伝えて終了する。動くか・見た目・API の未決は本文に残さず、先に小さく試作する。詳細は knowledge の「Plan生成の進め方」を参照。
+3. 実装 plan でも、1〜2 ファイルでやり方が自明なら plan を書かず、その旨を伝えて終了する。動くか・見た目・API の未決は本文に残さず、先に小さく試作する。詳細は knowledge の「実装 plan フェーズ」の「着手前に止める」を参照。
 4. `review` / `draft` / `write-file` を判定。未指定なら既存 plan file あり→`review`、なし→`draft`。
 5. `draft` / `write-file` の場合、タスク内容から Web 検索キーワードを抽出しベストプラクティスを検索。数値・上限・API 契約など採否が変わる断定は、採用 URL を WebFetch し、確認日と本文の一句を plan に残す。
 6. 実装 plan 系のみ [assets/plan-template.md](assets/plan-template.md) を起点に必須セクション（背景, 目的, 受け入れ条件, ベストプラクティス, 実装方針, 変更対象ファイル, 検証, リスクと対策）を埋める。
