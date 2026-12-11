@@ -47,7 +47,4 @@ description: >-
 
 ## 検証
 
-- `name` は親ディレクトリ名 `tech-intro` と一致している
-- `description` は `>-` で 1024 文字以内。WHAT と WHEN、起動される依頼、対象外との境界が見える
-- `SKILL.md` は手順に留まり、判断は `references/tech-intro-knowledge.md` にある
-- `python3 scripts/check-html.py --self-test` が終了コード 0 である。出力 HTML も同じスクリプトで終了コード 0 である
+- 出力 HTML が `python3 scripts/check-html.py <出力 HTML>` で終了コード 0 である

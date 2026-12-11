@@ -2,9 +2,7 @@
 
 ## 本 skill の対象範囲
 
-本 skill が扱うのは **ユースケース記述（use case description）の Markdown** のみである。次のようなドキュメント・成果物は対象外とする（どのツール・skill で書くかは本 skill は規定しない）。
-
-- 実装手順・変更ファイル一覧を主体とする計画書
+本 skill が扱うのは **ユースケース記述（use case description）の Markdown** のみである。実装手順・変更ファイル一覧を主体とする計画書は対象外とする（どのツール・skill で書くかは本 skill は規定しない）。
 
 ## 書式の選択（fully dressed / 簡略版）
 

@@ -45,7 +45,3 @@ bash <skill のパス>/scripts/fetch-gitignore.sh auto .
 - cache の場所は `GITIGNORE_TEMPLATES_DIR`（既定: `${XDG_CACHE_HOME:-~/.cache}/twin-soul/github-gitignore`）
 - clone が途中で止まるなどして cache が壊れていると、その旨を出して終了コード 1 で止まる。cache ディレクトリを消して再実行する
 - 見つからない template 名があると、名前を挙げて終了コード 1 で止まる。`list` で名前を確かめる
-
-## script を入れた理由
-
-この skill の中心は `.gitignore` の判断だが、テンプレートを取ってくる部分と、リポジトリから候補を洗い出す部分は毎回ほぼ同じである。会話だけで毎回取得方法と検出手順を説明するより、軽い helper script に寄せた方が再現しやすく、反復コストも下がる。

@@ -2,25 +2,6 @@
 
 この資料は `testcode` skill の mutation testing 観点をまとめたものである。coverage だけでは見えないテストの弱さを判断したいときに使う。
 
-## mutation testing とは
-
-mutation testing は、コードに人工的な小さな変更を入れて、既存テストがその変化を検出できるかを見る方法である。
-
-例:
-
-- `>` を `>=` に変える
-- `true` を `false` に変える
-- 条件分岐の片側を常に通るようにする
-
-## killed mutant と surviving mutant
-
-- `killed mutant`:
-  - 変更を入れたあとでテストが落ちた状態
-  - その変化をテストが検出できたことを示す
-- `surviving mutant`:
-  - 変更を入れてもテストが通ってしまった状態
-  - その変化を現行テストが見逃していることを示す
-
 ## `surviving mutant` から分かること
 
 - 境界値ケースが抜けている
