@@ -133,6 +133,7 @@ mise run ci:apm
 
 ここにある skill は、汎用知識だけではなく、このリポジトリで育てた判断や手順を再利用するための入口です。
 
+- **ask-peer**: 作業中に別のモデル（claude / codex / agy）へ読み取り専用で相談し、必要なら同じ会話で往復してから、自分の考えと突き合わせて結論をまとめる。Claude Code・Codex・Antigravity のどれからも呼べる。初回だけ `scripts/ask.py install` で準備する
 - **cloudflare-security-baseline**: Cloudflare 構築時の最低限のセキュリティ対策と請求・使用量の通知をチェックリストで確認する
 - **consensus-investigation**: 同一の調査・レビューを複数のサブエージェントに独立実行させ、指摘の出現数で確度を付けて統合報告する（調査系 skill と併用できる）
 - **decision-records**: Decision Record (DR) や ADR の新規追加、更新、supersede 判断、下書き作成を整理する
