@@ -14,6 +14,9 @@ mise はプロジェクト単位の環境変数を管理できる（direnv の�
 | `mise.local.toml` | No | 個人の上書き設定、機密情報（公式サポートのファイル名） |
 | `.env` | No | dotenv（`[env]._.file` で読み込み） |
 | `mise.development.toml` 等 | Yes（任意） | 非機密の上書き設定（`MISE_ENV=development`） |
+| `mise.development.local.toml` 等 | No | 特定の環境だけに効かせる個人の上書き |
+
+同じディレクトリでは後ろほど強い: `mise.toml` → `mise.<env>.toml` → `mise.local.toml` → `mise.<env>.local.toml`。`MISE_ENV=production` でも `mise.local.toml` が `mise.production.toml` に勝つ。
 
 原則:
 
@@ -39,9 +42,12 @@ mise.*.local.toml
 ```toml
 # mise.toml
 [env]
-NODE_ENV = "development"
-LOG_LEVEL = "info"
+LOG_LEVEL = "info"                       # シェルや CI の同名変数を上書きする
+NODE_ENV = { default = "development" }   # 既に値があればそれを使う
+DATABASE_URL = { required = true }       # 値はコミットしない。未設定なら mise run / exec はエラーで止まる
 ```
+
+`required` の値は、シェルや CI の環境変数、ほかの config（`mise.local.toml`・親ディレクトリ・global）、`_.file` で与える（同じファイルの `_.file` でもよい）。activate したシェルでは、未設定でも警告だけで続く。
 
 ### mise.local.toml（個人・秘密）
 
@@ -60,11 +66,15 @@ PROJECT_ID = "my-dev-project"
 # 単一ファイル
 [env]
 _.file = ".env"
+```
 
-# または複数（後勝ち）
+```toml
+# 複数（後勝ち）。無いファイルは読み飛ばす
 [env]
 _.file = [".env", ".env.local"]
 ```
+
+読み込んだキーは、起動時の同名の環境変数も上書きする。
 
 ### PATH 操作
 
@@ -73,11 +83,13 @@ _.file = [".env", ".env.local"]
 _.path = ["./bin", "./node_modules/.bin"]
 ```
 
+既定では mise の tool より前に入るので、同名の実行ファイルがあればこちらが勝つ。pin した tool を優先したいときは `_.path = { path = "./bin", position = "append" }`。
+
 ### 条件・計算値
 
 ```toml
 [env]
-PROJECT_ROOT = "{{cwd}}"
+PROJECT_ROOT = "{{config_root}}"   # {{cwd}} は mise を実行したディレクトリ（サブディレクトリで変わる）
 LOG_DIR = "{{env.PROJECT_ROOT}}/logs"
 ```
 
@@ -109,9 +121,9 @@ mise exec -- git pull origin main --ff-only
 ## 便利なコマンド
 
 ```bash
-mise env
-mise env --json            # 機密情報含有時はエージェント出力に使わない
-mise set KEY=VALUE         # プロジェクト mise.toml（コミット対象 — 機密情報禁止）
+mise env                   # 値がそのまま出る（--json / --redacted も同じ）。機密情報があればエージェント出力に使わない
+mise set KEY=VALUE         # 最寄りの config で優先順位が最も低いファイル（通常 mise.toml、コミット対象）— 機密情報禁止
+mise set --file mise.local.toml KEY=VALUE   # 書き込み先を指定する
 mise set -g KEY=VALUE      # グローバル（機密情報禁止）
 mise unset KEY
 mise config ls
@@ -120,6 +132,7 @@ mise config ls
 ## セキュリティ
 
 - 新規 config から env を読む前に `mise trust` が必要な場合がある。**trust 前に config / task の内容を確認する。**
+- `mise exec` / `mise run` / `mise install` などは config を暗黙に trust する。未確認のリポジトリでは、打つ前に config と `_.source` の参照先を読む（`_.source` は env を組み立てるたびにスクリプトを実行する）。
 - `MISE_TRUSTED_CONFIG_PATHS` は信頼済み・固定パスのみ。任意の clone 先を一括で自動 trust しない。
 - `mise.local.toml` / `.env` は gitignore 対象にする。
 

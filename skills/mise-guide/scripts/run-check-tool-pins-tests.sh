@@ -7,10 +7,6 @@ SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 CHECK_SCRIPT="$SCRIPT_DIR/check-tool-pins.sh"
 FIXTURE_DIR="$SCRIPT_DIR/fixtures/check-tool-pins"
 
-if [[ ! -x "$CHECK_SCRIPT" ]]; then
-  chmod +x "$CHECK_SCRIPT"
-fi
-
 run_expect() {
   local name="$1"
   local fixture="$2"
@@ -51,6 +47,10 @@ main() {
   run_expect invalid-prefix "$FIXTURE_DIR/invalid-prefix.toml" 1 'prefix:' || failed=1
   run_expect invalid-object-version "$FIXTURE_DIR/invalid-object-version.toml" 1 'node' || failed=1
   run_expect invalid-nested "$FIXTURE_DIR/invalid-nested.toml" 1 'node' || failed=1
+  run_expect valid-options "$FIXTURE_DIR/valid-options.toml" 0 'OK:' || failed=1
+  run_expect invalid-spaced-header "$FIXTURE_DIR/invalid-spaced-header.toml" 1 'node' || failed=1
+  run_expect invalid-nested-no-version "$FIXTURE_DIR/invalid-nested-no-version.toml" 1 'version がありません' || failed=1
+  run_expect invalid-version-in-string "$FIXTURE_DIR/invalid-version-in-string.toml" 1 'node' || failed=1
   run_expect env-only "$FIXTURE_DIR/env-only.toml" 0 '' || failed=1
   run_expect empty-tools "$FIXTURE_DIR/empty-tools.toml" 1 'tool 定義がありません' || failed=1
 

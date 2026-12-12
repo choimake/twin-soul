@@ -54,10 +54,10 @@ run = "npm run lint"
 [tasks.deploy]
 run = "deploy.sh"
 description = "Deploy to production"
-depends = ["build", "test"]       # 先に実行。depends には env は渡らない（下記 footgun）
+depends = ["build", "test"]       # 先に実行（build と test は並列。順序が要るなら test 側に depends）。env は渡らない（下記 footgun）
 env = { NODE_ENV = "production" } # この task の run のみ。子 depends には継承されない
 dir = "{{cwd}}"
-sources = ["src/**/*"]
+sources = ["src/**/*", "package.json", "package-lock.json"]  # 出力が sources より新しければ実行を省く（--force で強制）
 outputs = ["dist/**/*"]
 quiet = false
 ```
@@ -96,13 +96,13 @@ set -euo pipefail
 npm run build
 ```
 
-`chmod +x` 必須。`task_config.includes` を設定している場合は file task のディレクトリを **明示列挙** しないと検出されない（[task-layout.md](task-layout.md)）。
+Linux / macOS では `chmod +x` 必須（Windows は拡張子かシバンで判定）。既定の `.mise/tasks/` なら自動で検出される。`task_config.includes` を設定している場合は、そのスクリプト（ディレクトリ・パス・glob のどれか）を includes に入れないと検出されない（[task-layout.md](task-layout.md)）。
 
 ## task の実行
 
 ```bash
 mise run build
-mise run build test
+mise run build ::: test        # 複数 task は ::: で区切る（mise run build test だと test が build の引数になる）
 mise tasks ls
 mise tasks info build
 ```
@@ -126,16 +126,31 @@ set -eu
 '''
 ```
 
-## `quiet = true`
+file task では `#USAGE` 行で書く:
 
-mise ラッパー echo（`[task] $ ...` 行）を抑止する。**`run` 内の `echo` はそのまま出る。**
+```bash
+#!/usr/bin/env bash
+#MISE description="Deploy to environment"
+#USAGE arg "<env>" help="Target environment" {
+#USAGE   choices "dev" "staging" "prod"
+#USAGE }
+set -euo pipefail
+./scripts/deploy.sh "${usage_env?}"
+```
 
-| 場面 | quiet |
+`$1` / `$@` を使わないのは mise の制約ではなく、検証・ヘルプ・補完付きの引数にそろえるための本 skill の方針。
+
+## 出力の制御
+
+`quiet = true` は mise のコマンド表示（`[task] $ ...` 行）を消す。**`run` 内の `echo` はそのまま出る。** ただし depends を並列に走らせる既定の `prefix` 出力では、各行の `[task]` 接頭辞は残る。
+
+| 場面 | 指定 |
 | --- | --- |
-| CI ゲート、stdout パース task | `true` 推奨 |
+| stdout をパースする（JSON など） | `mise run --output interleave --quiet <task>`。stdout に書く task は 1 つにする（interleave は複数 task の出力が混ざる） |
+| CI ゲート | task に `quiet = true`。成功は 1 行、失敗した task だけ出力全体を見たいなら `--output summary` |
 | dev / 対話 task | 任意 |
 
-CI デバッグ: 失敗時は exit code / stderr は残る。足りなければ一時的に `quiet` を外すか task を分割する。
+`--output silent` は task 自身の出力も消す（エラーだけ残る）。CI デバッグでは使わない。
 
 ## 集約 / ゲート task
 
@@ -157,6 +172,8 @@ quiet = true
 depends = ["lint-fast", "test-unit"]
 run = "echo 'all checks passed'"
 ```
+
+`depends` の中身は並列に走る。並び順は実行順ではない。順序が要るなら、後に走る task 側に `depends` を書く。本体のあとに必ず走らせる後片付けは `depends_post`、同じ実行に入っている task の完了を待つだけなら `wait_for`。
 
 leaf task（末端 task）にコマンド本体を置き、ゲート task は薄く保つ。ローカル `mise run check`、CI `mise run --skip-tools check`（[ci.md](ci.md)）。
 
@@ -183,7 +200,7 @@ go test ./...
 
 ## `$MISE_PROJECT_ROOT`
 
-`dir` で cwd を移す task ではリポジトリルート相対に `$MISE_PROJECT_ROOT` を使う:
+`dir` で cwd を移す task では、task を定義したプロジェクトのルート（git のルートではない。monorepo ではサブプロジェクト）を `$MISE_PROJECT_ROOT` で参照する:
 
 ```toml
 [gen-docs]
@@ -241,15 +258,15 @@ cd "$(git rev-parse --show-toplevel)"
 | 読み取り検証と破壊的 apply | 参照系と更新系の境界 |
 | ローカル専用と CI ゲート | 必要 env・権限が異なる |
 
-混在が必要に見えたら、薄いゲート task が leaf task を `depends` で順序付けする。
+混在が必要に見えたら、薄いゲート task が leaf task を `depends` でまとめる（順序が要る leaf 同士は leaf 側に `depends` を書く）。
 
 ## ベストプラクティス
 
 1. **`depends`** で順序を表現する。
-2. **`sources` / `outputs`** で build 系を cache 可能にする。
-3. **長いスクリプトは file task**（includes でディレクトリ明示が前提）。
+2. **`sources` / `outputs`** で、出力が最新の build 系を省く（lockfile や設定ファイルも `sources` に入れる）。
+3. **長いスクリプトは file task**（includes を設定しているならディレクトリを入れる）。
 4. **全 task に `description`** を付ける。
 5. **引数は `usage`**（task 引数の `$1` / `$@` 禁止）。
-6. **CI ゲートと機械可読出力に `quiet = true`**。
+6. **CI ゲートに `quiet = true`**。機械可読出力は `--output interleave --quiet`。
 7. **`shell = "bash -c"`** は CI ゲート task に限定。
-8. **`raw = true`** は stdin が要る対話 task のみ。
+8. **対話 task は `interactive = true`**（task が走る間ずっと端末を占有する。`raw = true` はコマンドごと）。どちらも出力の秘匿値マスクが効かない。

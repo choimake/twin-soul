@@ -1,0 +1,2 @@
+[tools]
+node = { version = "22", postinstall = 'echo , version = "22.15.0"' }
