@@ -113,13 +113,52 @@ validate_version() {
   return 1
 }
 
+# inline table の中身（{ } の内側）を key = value の順に読み、直下の version の値を出す。
+# 文字列の中の「version =」を拾わないよう、値は 1 つずつ読み飛ばす。
+inline_table_version() {
+  local rest="$1"
+  local key=""
+  local value=""
+  local found=""
+
+  while :; do
+    rest="${rest#"${rest%%[![:space:],]*}"}"
+    [[ -z "$rest" ]] && break
+    if [[ "$rest" =~ ^([a-zA-Z0-9_.-]+)[[:space:]]*=[[:space:]]*(.*)$ ]]; then
+      key="${BASH_REMATCH[1]}"
+      rest="${BASH_REMATCH[2]}"
+    else
+      return 1
+    fi
+    if [[ "$rest" =~ ^(\"([^\"\\]|\\.)*\")(.*)$ ]]; then
+      value="${BASH_REMATCH[1]}"; rest="${BASH_REMATCH[3]}"
+    elif [[ "$rest" =~ ^(\'[^\']*\')(.*)$ ]]; then
+      value="${BASH_REMATCH[1]}"; rest="${BASH_REMATCH[2]}"
+    elif [[ "$rest" =~ ^(\[[^]]*\])(.*)$ ]]; then
+      value="${BASH_REMATCH[1]}"; rest="${BASH_REMATCH[2]}"
+    elif [[ "$rest" =~ ^([^,]*)(.*)$ ]]; then
+      value="${BASH_REMATCH[1]}"; rest="${BASH_REMATCH[2]}"
+    fi
+    if [[ "$key" == version ]]; then
+      if [[ "$value" =~ ^[\"\'](.*)[\"\']$ ]]; then
+        found="${BASH_REMATCH[1]}"
+      else
+        return 1
+      fi
+    fi
+  done
+
+  [[ -n "$found" ]] || return 1
+  printf '%s' "$found"
+}
+
 parse_flat_tools_line() {
   local file="$1"
   local line="$2"
   local tool=""
   local version=""
 
-  if [[ "$line" =~ =[[:space:]]*\[ ]]; then
+  if [[ "$line" =~ ^(\"[^\"]+\"|[a-zA-Z0-9_.:-]+)[[:space:]]*=[[:space:]]*\[ ]]; then
     if [[ "$line" =~ ^\"([^\"]+)\"[[:space:]]*= ]]; then
       tool="${BASH_REMATCH[1]}"
     elif [[ "$line" =~ ^([a-zA-Z0-9_.:-]+)[[:space:]]*= ]]; then
@@ -159,16 +198,12 @@ parse_flat_tools_line() {
     return $?
   fi
 
-  if [[ "$line" =~ ^\"([^\"]+)\"[[:space:]]*=[[:space:]]*\{[[:space:]]*version[[:space:]]*=[[:space:]]*\"([^\"]+)\" ]]; then
-    tool="${BASH_REMATCH[1]}"
-    version="${BASH_REMATCH[2]}"
-    validate_version "$file" "$tool" "$version"
-    return $?
-  fi
-
-  if [[ "$line" =~ ^([a-zA-Z0-9_.:-]+)[[:space:]]*=[[:space:]]*\{[[:space:]]*version[[:space:]]*=[[:space:]]*\"([^\"]+)\" ]]; then
-    tool="${BASH_REMATCH[1]}"
-    version="${BASH_REMATCH[2]}"
+  if [[ "$line" =~ ^(\"([^\"]+)\"|([a-zA-Z0-9_.:-]+))[[:space:]]*=[[:space:]]*\{(.*)\}$ ]]; then
+    tool="${BASH_REMATCH[2]:-${BASH_REMATCH[3]}}"
+    if ! version="$(inline_table_version "${BASH_REMATCH[4]}")"; then
+      report_violation "$file" "$tool" "$line" '未対応の [tools] 記法です。文字列または { version = "x.y.z" } 形式にしてください'
+      return 1
+    fi
     validate_version "$file" "$tool" "$version"
     return $?
   fi
@@ -223,6 +258,17 @@ check_tool_pins_file() {
   local failed=0
   local found_tools=0
   local had_tools_section=0
+  local nested_has_version=0
+
+  # 直前の [tools.<name>] に version が無ければエラーにする
+  check_nested_has_version() {
+    if [[ $in_tools_section -eq 1 && "$current_tool" != 'flat' && $nested_has_version -eq 0 ]]; then
+      found_tools=1
+      report_violation "$file" "$current_tool" '' 'version がありません。version = "x.y.z" を書いてください'
+      return 1
+    fi
+    return 0
+  }
 
   if [[ ! -f "$file" ]]; then
     printf 'エラー: ファイルが見つかりません: %s\n' "$file" >&2
@@ -238,10 +284,14 @@ check_tool_pins_file() {
         continue
         ;;
       \[*\])
+        check_nested_has_version || failed=1
+        # TOML はテーブル名の前後とドットの前後に空白を許す
+        stripped="${stripped//[[:space:]]/}"
         if is_tools_section_header "$stripped"; then
           in_tools_section=1
           had_tools_section=1
           current_tool="$(tool_section_name "$stripped")"
+          nested_has_version=0
           continue
         fi
         in_tools_section=0
@@ -264,17 +314,16 @@ check_tool_pins_file() {
       continue
     fi
 
+    # version 以外のキーは tool オプション（os、postinstall など）なので検査しない
     if [[ "$stripped" =~ ^version[[:space:]]*= ]]; then
       found_tools=1
+      nested_has_version=1
       if ! parse_nested_version_line "$file" "$current_tool" "$stripped"; then
         failed=1
       fi
-    elif [[ "$stripped" =~ = ]]; then
-      report_violation "$file" "$current_tool" "$stripped" '[tools.*] では version = "x.y.z" のみ許可します'
-      found_tools=1
-      failed=1
     fi
   done < "$file"
+  check_nested_has_version || failed=1
 
   if [[ $had_tools_section -eq 0 ]]; then
     return 0

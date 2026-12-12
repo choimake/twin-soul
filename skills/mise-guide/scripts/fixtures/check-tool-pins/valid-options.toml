@@ -1,0 +1,6 @@
+[tools]
+node = { postinstall = "corepack enable", version = "22.15.0", os = ["linux", "macos"] }
+
+[tools.go]
+version = "1.22.5"
+os = ["linux"]

@@ -19,22 +19,18 @@
 
 ## `includes` の重要な挙動（必須の知識）
 
-`task_config.includes` を設定すると、**既定の file task 探索ディレクトリは置き換わる**（追加ではない）。
-
-- 既定: `.mise/tasks/` 等の実行可能ファイルが自動検出される
+- 既定: `.mise/tasks/` 等は、実行可能ファイル（C）と `.toml`（B・B'）の **両方** を自動検出する。`.mise/tasks/` に置くだけなら `includes` は要らない
+- `task_config.includes` を設定すると、その config root の **既定の探索は置き換わる**（追加ではない）
 - `includes = [".mise/tasks/*.toml"]` のみ → **`.toml` だけ**が対象。実行可能ファイルは **検出されない**
 
-file task（C）を使う場合は対象ディレクトリを **明示列挙**する:
+すでに `.toml` に絞った `includes` があり、file task（C）も使うなら、ディレクトリを入れる（ディレクトリ 1 つで両形式を拾う）:
 
 ```toml
 [task_config]
-includes = [
-  ".mise/tasks/*.toml",
-  ".mise/tasks",   # file task を使う場合のみ
-]
+includes = [".mise/tasks"]
 ```
 
-出典: [mise task configuration — task_config.includes](https://mise.jdx.dev/tasks/task-configuration.html)（2026-06-28 確認）
+出典: [mise task discovery](https://mise.jdx.dev/tasks/task-discovery.html)（2026-12 確認、mise 2026.12.4 で実測）
 
 ## 決定フロー
 
@@ -48,7 +44,7 @@ includes = [
 │   └─ B'（1 TOML 1 task）
 │
 └─ 長い bash / 複雑な分岐？
-    └─ C — ただし includes に directory 明示が前提
+    └─ C — includes を設定しているならディレクトリを入れる
 ```
 
 **行数だけでは移行理由にならない。** 長い run script を grouped TOML のまま維持してもよい。
@@ -66,13 +62,7 @@ run = "pnpm dev"
 ## B. Grouped TOML
 
 ```toml
-# mise.toml
-[task_config]
-includes = [".mise/tasks/*.toml"]
-```
-
-```toml
-# .mise/tasks/check.toml
+# .mise/tasks/check.toml（既定ディレクトリなので includes は不要）
 [lint-all]
 description = "Lint"
 quiet = true
@@ -116,17 +106,11 @@ run = "echo 'ok'"
 ```
 
 - **利点**: 通常のスクリプト編集。TOML の複数行エスケープが不要。
-- **欠点**: `chmod +x` が必須。`includes` にディレクトリの明示列挙が必要。
+- **欠点**: Linux / macOS では `chmod +x` が必須。`includes` を設定しているならディレクトリを入れる。
 
 ### B と C の混在（Grouped TOML と実行可能スクリプト）
 
-```toml
-[task_config]
-includes = [
-  ".mise/tasks/*.toml",
-  ".mise/tasks",
-]
-```
+既定の `.mise/tasks/` に両方置けばよい（`includes` を設定しているなら `".mise/tasks"` を入れる）。
 
 **同名 task を TOML と file の両方に置かない。** 変更後は `mise tasks ls` で確認。
 
@@ -134,7 +118,7 @@ includes = [
 
 実施する場合:
 
-1. `includes` に `.mise/tasks` ディレクトリを追加
+1. `includes` を設定しているなら `.mise/tasks` ディレクトリを入れる
 2. `.mise/tasks/<name>` にシバン行付きのスクリプトを作成
 3. TOML 側 `[<name>]` を削除
 4. `chmod +x` → `mise tasks info <name>` で確認
@@ -144,4 +128,4 @@ includes = [
 - commit する task の `run` や `env` ブロックに secrets を埋め込まない（同じ値を 2 か所に書くことになり、漏洩リスクもある）
 - workflow YAML と task の両方に同じ lint/test を書かない（[ci.md](ci.md)）
 - includes 先に `[tasks.xxx]` と書く（動かない）
-- `includes` を設定しているのに「実行可能ファイルも自動検出される」と想定する
+- `.toml` に絞った `includes` を設定しているのに「実行可能ファイルも自動検出される」と想定する
