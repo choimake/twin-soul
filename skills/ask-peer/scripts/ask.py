@@ -3,10 +3,10 @@
 
 使い方:
   python3 ask.py install
-      このファイルを ~/.local/lib/ask-other-model/ask.py に写し、codex と agy に
+      このファイルを ~/.local/lib/ask-peer/ask.py に写し、codex と agy に
       「/usr/bin/python3 -I <写し>」を承認なしでサンドボックスの外で動かす許可を足す。
       ユーザーが自分のシェルで実行する。もう一度実行すると写しを新しくする。
-  /usr/bin/python3 -I ~/.local/lib/ask-other-model/ask.py --cli agy|codex|claude
+  /usr/bin/python3 -I ~/.local/lib/ask-peer/ask.py --cli agy|codex|claude
       --prompt <相談文ファイル> [--model <モデル>] [--resume <会話 ID>] [--idle 秒]
 
 時間で打ち切らない。CLI が流すイベントで待つ。
@@ -48,8 +48,8 @@ from pathlib import Path
 AFTER_RESULT_GRACE = 15  # 終わりの合図のあと、自分で終了するのを待つ秒数
 KILL_GRACE = 5
 PYTHON = "/usr/bin/python3"
-INSTALL_DIR = Path.home() / ".local" / "lib" / "ask-other-model"
-ACTIVE_ENV = "ASK_OTHER_MODEL_ACTIVE"
+INSTALL_DIR = Path.home() / ".local" / "lib" / "ask-peer"
+ACTIVE_ENV = "ASK_PEER_ACTIVE"
 SAFE_ARG = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:-]*$")
 # 相談先の CLI に読み込むコードや設定を差し込める環境変数。呼び出し元から引き継がない
 DROP_ENV = re.compile(r"^(PYTHON|DYLD_|LD_|GIT_CONFIG|BASH_ENV$|ENV$|NODE_OPTIONS$|PERL5|RUBYOPT$)")
@@ -158,7 +158,7 @@ def stop(proc: subprocess.Popen) -> None:
 
 
 def run(args: argparse.Namespace) -> dict:
-    out = Path(tempfile.mkdtemp(prefix="ask-other-model-"))
+    out = Path(tempfile.mkdtemp(prefix="ask-peer-"))
     prompt = Path(args.prompt).read_text(encoding="utf-8")
     workspace = os.getcwd()
     cmd, stdin_text = build_command(args.cli, prompt, args.model, args.resume, workspace)
@@ -249,10 +249,10 @@ def install() -> None:
 
     codex_home = Path.home() / ".codex"
     if codex_home.is_dir():
-        rules = codex_home / "rules" / "ask-other-model.rules"
+        rules = codex_home / "rules" / "ask-peer.rules"
         rules.parent.mkdir(exist_ok=True)
         rules.write_text(
-            "# ask-other-model（skill の ask.py install が書く）\n"
+            "# ask-peer（skill の ask.py install が書く）\n"
             f'prefix_rule(pattern=["{PYTHON}", "-I", "{dest}"], decision="allow")\n',
             encoding="utf-8",
         )

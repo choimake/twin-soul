@@ -8,8 +8,8 @@ Codex と Antigravity（agy）はコマンドをサンドボックスの中で�
 
 | 対象 | 中身 |
 |---|---|
-| `~/.local/lib/ask-other-model/ask.py` | skill の `scripts/ask.py` の写し |
-| `~/.codex/rules/ask-other-model.rules`（`~/.codex` があるとき） | `prefix_rule(pattern=["/usr/bin/python3", "-I", "<写しの絶対パス>"], decision="allow")` |
+| `~/.local/lib/ask-peer/ask.py` | skill の `scripts/ask.py` の写し |
+| `~/.codex/rules/ask-peer.rules`（`~/.codex` があるとき） | `prefix_rule(pattern=["/usr/bin/python3", "-I", "<写しの絶対パス>"], decision="allow")` |
 | `~/.gemini/antigravity-cli/settings.json` の `permissions.allow`（ディレクトリがあるとき） | `"command(/usr/bin/python3 -I <写しの絶対パス>)"` を 1 つ足す。ほかのキーは変えない |
 
 元に戻すときは、写しと rules のファイルを消し、`settings.json` からは足した 1 行だけを消す。
