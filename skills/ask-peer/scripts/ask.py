@@ -3,9 +3,9 @@
 
 使い方:
   python3 ask.py install
-      このファイルを ~/.local/lib/ask-peer/ask.py に写し、codex と agy に
-      「/usr/bin/python3 -I <写し>」を承認なしでサンドボックスの外で動かす許可を足す。
-      ユーザーが自分のシェルで実行する。もう一度実行すると写しを新しくする。
+      このファイルを ~/.local/lib/ask-peer/ask.py にコピーし、codex と agy に
+      「/usr/bin/python3 -I <コピー先>」を承認なしでサンドボックスの外で動かす許可を足す。
+      ユーザーが自分のシェルで実行する。もう一度実行すると、コピーを新しくする。
   /usr/bin/python3 -I ~/.local/lib/ask-peer/ask.py --cli agy|codex|claude
       --prompt <相談文ファイル> [--model <モデル>] [--resume <会話 ID>] [--idle 秒]
 
@@ -238,14 +238,14 @@ def run(args: argparse.Namespace) -> dict:
 
 
 def install() -> None:
-    """写しを固定パスに置き、codex と agy に許可を足す。何度実行しても同じ結果になる。"""
+    """このファイルを固定パスにコピーし、codex と agy に許可を足す。何度実行しても同じ結果になる。"""
     src = Path(__file__).resolve()
     dest = INSTALL_DIR / "ask.py"
     if dest.exists() and src == dest.resolve():
-        raise SystemExit("写しからは install できない。skill の scripts/ask.py から実行する")
+        raise SystemExit("コピー先からは install できない。skill の scripts/ask.py から実行する")
     INSTALL_DIR.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(src, dest)
-    print(f"写した: {dest}")
+    print(f"コピーした: {dest}")
 
     codex_home = Path.home() / ".codex"
     if codex_home.is_dir():
