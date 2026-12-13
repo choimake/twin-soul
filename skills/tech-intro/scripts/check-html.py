@@ -23,18 +23,12 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from checks import check_html  # noqa: E402
 from hedges import hedged_quotes  # noqa: E402
-from selftest import run_self_test  # noqa: E402
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="tech-intro の HTML を機械的に検査する")
-    parser.add_argument("html", nargs="*", type=Path)
-    parser.add_argument("--self-test", action="store_true")
+    parser.add_argument("html", nargs="+", type=Path)
     args = parser.parse_args()
-    if args.self_test:
-        return run_self_test()
-    if not args.html:
-        parser.error("HTML ファイルか --self-test を指定する")
     failed = False
     for path in args.html:
         html = path.read_text(encoding="utf-8")
