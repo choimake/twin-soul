@@ -12,7 +12,7 @@ from pathlib import Path
 
 import checks
 from checks import check_html, dedupe
-from selftest import PASS_HTML, page
+from testutil import PASS_HTML, page
 
 SCRIPT = Path(__file__).resolve().parent / "check-html.py"
 
@@ -120,11 +120,6 @@ class CliTest(unittest.TestCase):
         path.write_text(html, encoding="utf-8")
         return str(path)
 
-    def test_self_test_passes(self) -> None:
-        result = self.run_cli("--self-test")
-        self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertEqual(result.stdout, "self-test ok\n")
-
     def test_clean_page_exits_zero(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             result = self.run_cli(self.write(tmp, PASS_HTML))
@@ -146,4 +141,4 @@ class CliTest(unittest.TestCase):
     def test_no_argument_is_usage_error(self) -> None:
         result = self.run_cli()
         self.assertEqual(result.returncode, 2)
-        self.assertIn("check-html.py: error: HTML ファイルか --self-test を指定する", result.stderr)
+        self.assertIn("check-html.py: error: the following arguments are required: html", result.stderr)

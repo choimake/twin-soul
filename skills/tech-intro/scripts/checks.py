@@ -3,9 +3,8 @@
 ルールを足す手順:
 1. rules_*.py の合う層に check_xxx() を書く。指摘は「id: 理由」の形で findings に足す
 2. check_html() から呼ぶ。呼んだ順がそのまま出力の順になる
-3. selftest.py の CASES に、そのルールだけが指摘される見本を足す
-4. test_rules_*.py に合格と不合格のケースを足す。test_checks.py の EVERY_RULE_HTML と RULE_ORDER にも足す
-5. references/tech-intro-knowledge.md の「点検」にある、スクリプトが見るものの一覧に足す
+3. test_rules_*.py に合格と不合格のケースを足す。test_checks.py の EVERY_RULE_HTML と RULE_ORDER にも足す
+4. references/tech-intro-knowledge.md の「点検」にある、スクリプトが見るものの一覧に足す
 """
 
 from __future__ import annotations
