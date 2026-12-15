@@ -1,7 +1,7 @@
 ---
 name: migrations-script
 description: >-
-  運用中システムで一度きり実行する migration script、data fix、backfill、infra resource 更新、one-off script の計画・作成・レビューを支援する。dry-run、再実行しても壊れない性質（冪等性）、変更前/変更後の記録（before/after log）、rollback、監査ログ、実行後検証が必要なときに使う。アプリの通常の schema migration（column 追加など）の作成は対象外。
+  運用中システムで一度きり実行する migration script、data fix、backfill、infra resource 更新、one-off script と、本番データを読むだけの一回限りの調査・集計 script の計画・作成・レビューを支援する。dry-run、再実行しても壊れない性質（冪等性）、変更前/変更後の記録（before/after log）、rollback、監査ログ、実行後検証が必要なときに使う。アプリの通常の schema migration（column 追加など）の作成は対象外。
 ---
 
 # Migrations Script
@@ -14,6 +14,7 @@ description: >-
 
 - 本番または本番相当環境で data fix、backfill、一度きりの migration script を作るとき
 - DB record、外部 API resource、cloud resource、設定値などを限定的に更新するとき
+- 本番データを読むだけの一回限りの調査・集計 script と、その実行手順書を作る・レビューするとき
 - 事前確認、変更前後の記録、rollback、実行ログ、実行後検証を含む実行手順書が必要なとき
 - 既存 migration script の安全性、ログ粒度、復旧のしやすさをレビューするとき
 
