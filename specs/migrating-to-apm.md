@@ -17,7 +17,7 @@
    ```yaml
    name: target-project
    version: 1.0.0
-   target: [cursor, claude]
+   targets: [cursor, claude]
    dependencies:
      apm:
        - choimake/twin-soul#main
@@ -28,7 +28,7 @@
    ```yaml
    name: target-project
    version: 1.0.0
-   target: [cursor, claude]
+   targets: [cursor, claude]
    dependencies:
      apm:
        - choimake/twin-soul/skills/planner#main

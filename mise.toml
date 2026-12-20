@@ -5,14 +5,14 @@
 pin = true
 
 [tools]
-"pipx:apm-cli" = "0.33.0"
+"pipx:apm-cli" = "1.0.0"
 
 # CI: shell script、workflow、secret scan、typo check、Markdown のリンク検査、ローカル Actions 実行に使うツール
-shellcheck = "0.11.0"
-typos = "1.51.1"
+shellcheck = "0.12.0"
+typos = "1.53.0"
 actionlint = "1.7.12"
 gitleaks = "8.30.1"
-act = "0.2.89"
+act = "0.2.99"
 lychee = "0.24.2"
 
 [tasks."ci:lint:mise-tools"]

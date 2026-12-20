@@ -15,10 +15,10 @@
 
 [Microsoft APM（Agent Package Manager）](https://microsoft.github.io/apm/) の CLI で、利用先リポジトリに導入します。`twin-soul` を clone する必要はありません。
 
-前提として、Git と APM CLI が必要です。この手順は APM CLI `0.33.0` で検証しています（2026-12 時点）。ほかの入れ方は [APM の公式手順](https://microsoft.github.io/apm/getting-started/installation/) を参照してください。
+前提として、Git と APM CLI が必要です。この手順は APM CLI `1.0.0` で検証しています（2026-12 時点）。ほかの入れ方は [APM の公式手順](https://microsoft.github.io/apm/getting-started/installation/) を参照してください。
 
 ```bash
-pipx install apm-cli==0.33.0
+pipx install apm-cli==1.0.0
 ```
 
 利用先リポジトリのルートで、使いたい skill を指定します。次は `planner` を Cursor と Claude Code に入れる例です。

@@ -9,7 +9,7 @@
 - 利用先リポジトリの project 固有 skill を壊さない
 - `apm.lock.yaml` で導入内容を再現可能にする
 
-このドキュメントの手順は APM CLI `0.33.0` で検証する（2026-10 時点）。
+このドキュメントの手順は APM CLI `1.0.0` で検証する（2026-12 時点）。
 
 ## 使い方
 
@@ -27,7 +27,7 @@ apm install choimake/twin-soul#main --target cursor,claude
 ```yaml
 name: target-project
 version: 1.0.0
-target: [cursor, claude]
+targets: [cursor, claude]
 dependencies:
   apm:
     - choimake/twin-soul#main
@@ -67,7 +67,7 @@ apm install \
 ```yaml
 name: target-project
 version: 1.0.0
-target: [cursor, claude]
+targets: [cursor, claude]
 dependencies:
   apm:
     - choimake/twin-soul/skills/planner#main
@@ -92,6 +92,7 @@ mise run skills:sync
 
 - 導入は利用先リポジトリの `apm.lock.yaml` に解決結果を書き出す
 - `apm.lock.yaml` は git コミット対象である
+- APM CLI `1.0.0` が書く `apm.lock.yaml`（`lockfile_version: '4'`）は、`0.33.0` では読めず `apm install` が失敗する。既存の lockfile も `1.0.0` の `apm install` で v4 に変わるので、チーム全員と CI の APM CLI を先に `0.37` 以降へ上げてからコミットする
 - APM は解決済み commit、仮想パス、展開済みファイルを記録し、再実行時のクリーンアップに使う
 - skill と同名のローカルファイルがある場合、APM の衝突検出に従う。意図的に上書きする場合だけ `--force` を使う
 

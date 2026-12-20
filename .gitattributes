@@ -1,0 +1,2 @@
+# skill の展開先は gitignore しているので、APM が同期のたびに生成物の一覧をここへ書き足すのを止める
+# apm: generated-marking off
