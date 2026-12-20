@@ -25,7 +25,7 @@ run_expect() {
     return 1
   fi
 
-  if [[ -n "$expect_pattern" ]] && ! printf '%s\n' "$output" | grep -q "$expect_pattern"; then
+  if [[ -n "$expect_pattern" ]] && ! grep -q "$expect_pattern" <<<"$output"; then
     printf 'FAIL: %s — output missing pattern: %s\noutput:\n%s\n' \
       "$name" "$expect_pattern" "$output" >&2
     return 1
