@@ -70,9 +70,9 @@ git commit -m "<scope>: 説明"
 git push -u origin <scope>/<short-name>
 ```
 
-commit は確認なしでよい。push は、CI 失敗時の修正コミットも含めて毎回、実行前にユーザーに確認する。
+commit と、作業ブランチへの push は確認なしでよい。CI 失敗時の修正コミットも同じ。commit の後、push の前に `mise run ci:lint:gitleaks` を必ず通す。公開した内容は取り消しきれないため。通らなければ push せず、ユーザーに報告する。
 
-PR 作成は、ユーザーが指示したときだけ Agent が `gh pr create` で行う。実行前に PR のタイトルと本文を見せて承認を取り、作成後は `gh pr view` で実在を確かめてから報告する。指示が無ければ、PR のタイトルと本文の下書きまでにする。判断理由は `decisions/0011-allow-agent-pr-create-on-explicit-request.md` を参照する。
+push したら、Agent が確認なしで `gh pr create` を実行する。作成後は `gh pr view` で実在を確かめてから報告する。ユーザーが push や PR 作成を止めているときや、下書きだけを求めているときは行わない。判断理由は `decisions/0015-allow-agent-push-and-pr-create-without-confirmation.md` を参照する。
 
 ### PR 作成後の CI 確認（必須）
 
