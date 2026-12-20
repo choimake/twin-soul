@@ -70,9 +70,9 @@ git commit -m "<scope>: 説明"
 git push -u origin <scope>/<short-name>
 ```
 
-commit は確認なしでよい。push は、CI 失敗時の修正コミットも含めて毎回、実行前にユーザーに確認する。
+commit と、作業ブランチへの push は確認なしでよい。CI 失敗時の修正コミットも同じ。commit の後、push の前に `mise run ci:lint:gitleaks` を必ず通す。公開した内容は取り消しきれないため。通らなければ push せず、ユーザーに報告する。
 
-PR 作成は、ユーザーが指示したときだけ Agent が `gh pr create` で行う。実行前に PR のタイトルと本文を見せて承認を取り、作成後は `gh pr view` で実在を確かめてから報告する。指示が無ければ、PR のタイトルと本文の下書きまでにする。判断理由は `decisions/0011-allow-agent-pr-create-on-explicit-request.md` を参照する。
+push したら、Agent が確認なしで `gh pr create` を実行する。作成後は `gh pr view` で実在を確かめてから報告する。ユーザーが push や PR 作成を止めているときや、下書きだけを求めているときは行わない。判断理由は `decisions/0015-allow-agent-push-pr-create-and-merge-without-confirmation.md` を参照する。
 
 ### PR 作成後の CI 確認（必須）
 
@@ -85,7 +85,22 @@ CI は main への push と main 向け PR で走り、feature ブランチへ�
    - 新しい run の ID で再度 `gh run watch <run-id> --exit-status` を実行して確認
    - **最大 3 回**まで修正ループを繰り返す
 3. 3 回修正しても解決しない場合はユーザーに報告して判断を仰ぐ
-4. すべて合格した状態でユーザーに報告
+4. すべて合格したら「マージ」へ進む
+
+### マージ
+
+自分が作った PR の CI がすべて通ったら、Agent が確認なしで squash merge する。
+
+```bash
+gh pr merge <PR 番号> --squash --match-head-commit <CI が通った commit の SHA>
+gh pr view <PR 番号> --json state,mergeCommit
+```
+
+- `--admin` は使わない。マージできないときは理由をユーザーに報告する
+- ユーザーがマージを止めているときや、レビューを待つよう言われているときは行わない
+- `state` が `MERGED` だと確かめてから報告する。リモートブランチは GitHub の設定で自動で消える
+
+判断理由は `decisions/0015-allow-agent-push-pr-create-and-merge-without-confirmation.md` を参照する。
 
 ### マージ後の片付け
 
@@ -98,8 +113,6 @@ git remote prune origin
 ```
 
 squash マージしたブランチは `-d` だと断られることがあるので、PR がマージ済みだと確かめてから `-D` で消す。
-
-PR merge とリモートブランチ削除は人間が確認して実行する。人間が `gh pr merge --delete-branch` を使う場合は、merge とリモートブランチ削除を同時にできる。
 
 ### 定期クリーンアップ
 

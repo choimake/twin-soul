@@ -37,20 +37,20 @@ gh pr list, gh pr view, gh issue list, gh issue view, gh repo view
 ### Git（書き込み）
 
 ```bash
-git push, git push origin <branch>
+git push --force origin <branch>
 ```
 
-push は毎回、実行前にユーザーに確認する。worktree の作業ブランチへの `git commit` は確認なしでよい。ローカルに留まり、取り消せるため。
+worktree の作業ブランチへの `git commit` と通常の `git push` は確認なしでよい。push の前に通す検査は `worktree-workflow.md` を参照する。main への push はしない。force push の条件は「条件付き許可」を参照する。
 
 ### GitHub CLI（書き込み）
 
 ```bash
-gh pr create, gh pr merge, gh issue create, gh issue close
+gh issue create, gh issue close
 ```
 
-Agent が読めるローカル shell に GitHub write token を置いて実行する運用は標準案内しない。Issue / PR 本文やコメントの下書きは Agent が作成してよいが、GitHub write は人間が確認して実行するか、GitHub Actions / GitHub App / executor などの分離された仕組みで扱う。例外として、ユーザーが PR 作成を指示したときは、タイトルと本文を見せて承認を取ったうえで Agent が `gh pr create` を実行してよい。
+Agent が読めるローカル shell に GitHub write token を置いて実行する運用は標準案内しない。Issue 本文やコメントの下書きは Agent が作成してよいが、GitHub write は人間が確認して実行するか、GitHub Actions / GitHub App / executor などの分離された仕組みで扱う。例外として、`gh pr create` と、CI が通った PR の `gh pr merge --squash` は Agent が確認なしで実行してよい。マージの条件は `worktree-workflow.md` を参照する。
 
-判断理由は `decisions/0007-withdraw-local-gh-agent-write.md` と `decisions/0011-allow-agent-pr-create-on-explicit-request.md` を参照する。
+判断理由は `decisions/0007-withdraw-local-gh-agent-write.md` と `decisions/0015-allow-agent-push-pr-create-and-merge-without-confirmation.md` を参照する。
 
 ### パッケージ管理
 

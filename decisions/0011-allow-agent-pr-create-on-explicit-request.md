@@ -2,7 +2,9 @@
 
 ## ステータス
 
-採用済み (2026-10-07)
+置き換え済み (2026-12-20)
+
+置き換え先: [0015-allow-agent-push-pr-create-and-merge-without-confirmation.md](0015-allow-agent-push-pr-create-and-merge-without-confirmation.md)
 
 ## 背景
 
