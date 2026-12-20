@@ -31,10 +31,6 @@ mise 管理下の tool・ランタイム、Docker ベースイメージ、GitHub
 - ドキュメントにバージョンや数値を書く場合は **時点**（例: 2026-07 時点）を併記する
 - pin したバージョンは定期的に更新する（例: `mise outdated`、Dependabot）
 
-## 既知のギャップ
-
-本リポジトリの `.github/workflows/ci.yml` は Actions をタグ pin（`@v6` / `@v4`）のままである。SHA pin への移行は別 PR で対応する。新規 workflow 追加時は最初から SHA pin とする。
-
 ## 例
 
 ### 悪い例
