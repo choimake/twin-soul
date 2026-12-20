@@ -4,7 +4,7 @@
 
 置き換え済み (2026-12-20)
 
-置き換え先: [0015-allow-agent-push-and-pr-create-without-confirmation.md](0015-allow-agent-push-and-pr-create-without-confirmation.md)
+置き換え先: [0015-allow-agent-push-pr-create-and-merge-without-confirmation.md](0015-allow-agent-push-pr-create-and-merge-without-confirmation.md)
 
 ## 背景
 

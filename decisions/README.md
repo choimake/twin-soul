@@ -27,13 +27,13 @@
 - [0001-document-boundaries.md](0001-document-boundaries.md) - 文書境界の初期判断
 - [0004-use-apm-for-shared-skill-distribution.md](0004-use-apm-for-shared-skill-distribution.md) - `skill` 配布基盤を APM に移した判断（現行の root Skill collection 導入は 0008 を参照）
 - [0005-rules-and-specs-boundaries.md](0005-rules-and-specs-boundaries.md) - `rules/` と `specs/` の境界確定
-- [0007-withdraw-local-gh-agent-write.md](0007-withdraw-local-gh-agent-write.md) - ローカルトークンでエージェントに GitHub 書き込み操作を任せる運用を撤回する判断（PR 作成は 0015 で変更）
+- [0007-withdraw-local-gh-agent-write.md](0007-withdraw-local-gh-agent-write.md) - ローカルトークンでエージェントに GitHub 書き込み操作を任せる運用を撤回する判断（PR 作成とマージは 0015 で変更）
 - [0008-use-root-skill-collection-for-apm-install.md](0008-use-root-skill-collection-for-apm-install.md) - APM の root Skill collection で全 skill を導入する判断
 - [0009-use-memory-for-local-working-notes.md](0009-use-memory-for-local-working-notes.md) - エージェント作業のローカル記録を `memory/` に置く判断
 - [0010-use-worktrees-and-hooks-for-isolated-changes.md](0010-use-worktrees-and-hooks-for-isolated-changes.md) - 変更作業を `.worktrees/` に隔離し hook で強制する判断
 - [0012-require-decision-records-config-file.md](0012-require-decision-records-config-file.md) - `decision-records` skill は利用先のルートの `.decision-records.md` が無ければ動かない判断
 - [0013-use-root-config-file-for-multi-model-debate.md](0013-use-root-config-file-for-multi-model-debate.md) - `multi-model-debate` skill の席とラウンド数の上限を利用先のルートの gitignore した `.multi-model-debate.md` に書く判断
 - [0014-use-yaml-config-and-bundled-runner-for-multi-model-debate.md](0014-use-yaml-config-and-bundled-runner-for-multi-model-debate.md) - `multi-model-debate` の設定を YAML にし、議論役の呼び出しを同梱スクリプトで時間の上限付きにする判断
-- [0015-allow-agent-push-and-pr-create-without-confirmation.md](0015-allow-agent-push-and-pr-create-without-confirmation.md) - 作業ブランチへの push と PR 作成をエージェントが確認なしで行う判断
+- [0015-allow-agent-push-pr-create-and-merge-without-confirmation.md](0015-allow-agent-push-pr-create-and-merge-without-confirmation.md) - 作業ブランチへの push、PR 作成、CI が通った PR のマージをエージェントが確認なしで行う判断
 
 DR を作るか迷う場合は [../rules/when-to-create-decision-records.md](../rules/when-to-create-decision-records.md) を参照する。

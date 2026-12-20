@@ -46,7 +46,7 @@ PR を作成・更新するときは、[`.github/pull_request_template.md`](../.
 
 ## Issue / PR の作成とコメント
 
-作業ブランチを push したら、Agent が確認なしで `gh pr create` を実行して PR を作る。ユーザーが止めているときや、下書きだけを求めているときは作らない。PR 作成以外の GitHub write（`gh pr merge` 等）は人間が確認して実行するか、分離された仕組みで扱う。詳細は [github-issue-workflow.md](github-issue-workflow.md)、`decisions/0007-withdraw-local-gh-agent-write.md`、`decisions/0015-allow-agent-push-and-pr-create-without-confirmation.md` を参照する。
+作業ブランチを push したら、Agent が確認なしで `gh pr create` を実行して PR を作る。ユーザーが止めているときや、下書きだけを求めているときは作らない。CI が通ったら、Agent が確認なしでマージする。条件は [worktree-workflow.md](worktree-workflow.md) の「マージ」に従う。それ以外の GitHub write（Issue の作成・クローズ等）は人間が確認して実行するか、分離された仕組みで扱う。詳細は [github-issue-workflow.md](github-issue-workflow.md)、`decisions/0007-withdraw-local-gh-agent-write.md`、`decisions/0015-allow-agent-push-pr-create-and-merge-without-confirmation.md` を参照する。
 
 ## 関連
 

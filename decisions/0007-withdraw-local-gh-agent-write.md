@@ -6,7 +6,7 @@
 
 一部変更: [0011-allow-agent-pr-create-on-explicit-request.md](0011-allow-agent-pr-create-on-explicit-request.md)（PR 作成の扱い、2026-10-07）
 
-一部変更: [0015-allow-agent-push-and-pr-create-without-confirmation.md](0015-allow-agent-push-and-pr-create-without-confirmation.md)（PR 作成の扱い、0011 を置き換え、2026-12-20）
+一部変更: [0015-allow-agent-push-pr-create-and-merge-without-confirmation.md](0015-allow-agent-push-pr-create-and-merge-without-confirmation.md)（PR 作成とマージの扱い、0011 を置き換え、2026-12-20）
 
 ## 背景
 
