@@ -8,6 +8,9 @@
       ユーザーが自分のシェルで実行する。もう一度実行すると、コピーを新しくする。
   /usr/bin/python3 -I ~/.local/lib/ask-peer/ask.py --cli agy|codex|claude
       --prompt <相談文ファイル> [--model <モデル>] [--resume <会話 ID>] [--idle 秒]
+      [--read <ディレクトリ>]...
+      --read は、リポジトリの外で相談先に読ませたいディレクトリ（複数回指定できる）。
+      agy にだけ読み取りの許可として渡す。claude と codex は指定が無くても読める。
 
 時間で打ち切らない。CLI が流すイベントで待つ。
 - 終わりの合図: agy は event=result、codex は turn.completed / turn.failed / error、
@@ -25,7 +28,7 @@ status: ok / empty（答えが空）/ failed（CLI が失敗を返した）/ sta
 - 書き込むのは新しく作った一時ディレクトリの中だけで、既存のファイルには書かない
 - --resume と --model は英数字と . _ : - だけを受け付ける（CLI のフラグとして解釈させない）
 - claude はユーザーの設定だけを読み、ワークスペースの hooks と MCP を読まない
-- agy は空の一時ディレクトリから起動し、ワークスペースは読み取りの許可で渡す
+- agy は空の一時ディレクトリから起動し、ワークスペースと --read は読み取りの許可で渡す
   （ワークスペースから起動すると .agents/hooks.json を実行するため）
 - 相談先の中からもう一度このスクリプトを呼ぶことは拒む
 """
@@ -62,13 +65,13 @@ def child_env() -> dict[str, str]:
 
 
 def build_command(
-    cli: str, prompt: str, model: str | None, resume: str | None, workspace: str
+    cli: str, prompt: str, model: str | None, resume: str | None, workspace: str, reads: list[str]
 ) -> tuple[list[str], str | None]:
     """読み取り専用で動く CLI のコマンドと、標準入力に渡す文字列を返す。"""
     if cli == "agy":
         # agy はワークスペースの .agents/hooks.json をサンドボックスの外で実行する。
         # 空のディレクトリから起動し、呼び出し元のワークスペースは読み取りだけ許す
-        allow = {"permissions": {"allow": [f"read_file({workspace}/)"]}}
+        allow = {"permissions": {"allow": [f"read_file({d}/)" for d in [workspace, *reads]]}}
         cmd = ["agy", "--mode", "plan", "--output-format", "stream-json", "--settings", json.dumps(allow)]
         if model:
             cmd += ["--model", model]
@@ -161,7 +164,7 @@ def run(args: argparse.Namespace) -> dict:
     out = Path(tempfile.mkdtemp(prefix="ask-peer-"))
     prompt = Path(args.prompt).read_text(encoding="utf-8")
     workspace = os.getcwd()
-    cmd, stdin_text = build_command(args.cli, prompt, args.model, args.resume, workspace)
+    cmd, stdin_text = build_command(args.cli, prompt, args.model, args.resume, workspace, args.read)
     cwd = workspace
     if args.cli == "agy":
         cwd = out / "cwd"
@@ -281,11 +284,23 @@ def main() -> None:
     p.add_argument("--model")
     p.add_argument("--resume", help="続ける会話の ID（前回の結果の session）")
     p.add_argument("--idle", type=int, default=900, help="イベントが途絶えたとみなす秒数（既定 900）")
+    p.add_argument(
+        "--read", action="append", default=[], metavar="DIR",
+        help="リポジトリの外で読ませるディレクトリ（複数回指定できる）",
+    )
     args = p.parse_args()
     for name in ("model", "resume"):
         value = getattr(args, name)
         if value is not None and not SAFE_ARG.match(value):
             p.error(f"--{name} に使えない文字がある: {value!r}")
+    # 許可は実体のパスで照らされる（/tmp は /private/tmp へのリンク）ので、正規化して渡す
+    reads = []
+    for value in args.read:
+        path = os.path.realpath(value)
+        if not os.path.isdir(path):
+            p.error(f"--read のディレクトリが無い: {value!r}")
+        reads.append(path)
+    args.read = reads
     result = run(args)
     print(json.dumps(result, ensure_ascii=False))
     sys.exit(0 if result["status"] == "ok" else 1)
