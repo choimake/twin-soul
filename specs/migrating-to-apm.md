@@ -31,7 +31,7 @@
    targets: [cursor, claude]
    dependencies:
      apm:
-       - choimake/twin-soul/skills/planner#main
+       - choimake/twin-soul/skills/universal-code-reviewer#main
        - choimake/twin-soul/skills/testcode#main
    ```
 
@@ -66,5 +66,5 @@ apm update
 または dependency 単位で更新する。
 
 ```bash
-apm update choimake/twin-soul/skills/planner
+apm update choimake/twin-soul/skills/universal-code-reviewer
 ```

@@ -50,14 +50,14 @@ apm install
 用途を絞りたい場合は、各 skill を subdirectory package として指定する。
 
 ```bash
-apm install choimake/twin-soul/skills/planner#main --target cursor,claude
+apm install choimake/twin-soul/skills/universal-code-reviewer#main --target cursor,claude
 ```
 
 複数の skill を選んで入れる場合は、必要な subdirectory package を並べる。
 
 ```bash
 apm install \
-  choimake/twin-soul/skills/planner#main \
+  choimake/twin-soul/skills/universal-code-reviewer#main \
   choimake/twin-soul/skills/testcode#main \
   --target cursor,claude
 ```
@@ -70,7 +70,7 @@ version: 1.0.0
 targets: [cursor, claude]
 dependencies:
   apm:
-    - choimake/twin-soul/skills/planner#main
+    - choimake/twin-soul/skills/universal-code-reviewer#main
     - choimake/twin-soul/skills/testcode#main
 ```
 
@@ -124,7 +124,7 @@ skill 内の `references/`、`assets/`、`scripts/` などの下位構成は展�
 次のようなエラーが出る場合、remote package として読み込まれた `apm.yml` が `path: ./skills/...` のようなローカルパス依存を宣言している。
 
 ```text
-Refusing to install local_path dependency './skills/planner' declared by remote package 'twin-soul': remote packages cannot reference paths on the consumer filesystem.
+Refusing to install local_path dependency './skills/universal-code-reviewer' declared by remote package 'twin-soul': remote packages cannot reference paths on the consumer filesystem.
 ```
 
 remote package では利用先のファイルシステム上のローカルパスを参照できない。`twin-soul` では root package を Skill collection として扱い、全 skill は `choimake/twin-soul#main`、特定 skill は `choimake/twin-soul/skills/<skill-name>#main` で導入する。
