@@ -154,14 +154,14 @@ command --dry-run --scope "[scope]" --log-dir "[log-dir]"
 
 ```bash
 # 例。明示的な承認なしに本番実行しない。
-command --execute --scope "[scope]" --log-dir "[log-dir]"
+command --execute --approved-log "[承認された事前確認のログ]" --scope "[scope]" --log-dir "[log-dir]"
 ```
 
 ### 手順
 
 1. 開始を周知し、承認済みであることを確認する。
 2. 環境、commit SHA、対象範囲、ログディレクトリを確認する。
-3. 最新の事前確認結果が想定対象範囲と一致していることを確認する。
+3. 実行コマンドに渡す事前確認のログが、承認者が確認したものであることを確かめる。
 4. 監視を開始する。
 5. 実行コマンドを実行する。
 6. 実行中は停止条件に該当しないか確認する。
