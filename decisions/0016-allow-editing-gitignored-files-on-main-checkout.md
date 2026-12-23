@@ -27,6 +27,7 @@ gitignore 済みで、git が追跡していないファイルは、main checkou
 - hook は `git check-ignore` で判定し、許可する場所の一覧は持たない
 - まだ `git add` していないだけの新しいファイルは、これから commit する変更なので拒否する
 - `.git/` の中は拒否する
+- Claude Code と Codex には、gitignore 済みのファイルの編集を hook から承認しない。`.env` や `mise.local.toml` も含まれるので、通常の権限確認に任せる
 
 main で `git add` / `commit` / `push` をしないことと、追跡中のファイルを main で編集しないことは変えない。
 

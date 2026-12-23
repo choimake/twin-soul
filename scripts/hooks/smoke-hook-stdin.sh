@@ -135,4 +135,13 @@ print(json.dumps({
 PY
 )" allow
 
+# Claude Code には承認を返さず、通常の権限確認に任せる
+out="$(printf '%s\n' "{\"tool_name\": \"Write\", \"tool_input\": {\"file_path\": \"$sandbox/AGENTS.local.md\"}, \"cwd\": \"$sandbox\"}" |
+  python3 "$sandbox/scripts/hooks/guard-main-checkout.py" --runtime claude --event preToolUse)"
+if [[ -n "$out" ]]; then
+  echo "失敗: claude-ignored-file-no-decision body=$out" >&2
+  exit 1
+fi
+echo "ok: claude-ignored-file-no-decision"
+
 echo "STDIN SMOKE PASSED"

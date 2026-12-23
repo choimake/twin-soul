@@ -147,7 +147,7 @@ twin-soul では必須。判定するのは [../scripts/hooks/guard-main-checkou
 
 許可するもの:
 
-- gitignore 済みで、git が追跡していないファイルの編集（`git check-ignore` で判定する。`memory/`、`.cursor/plans/`、`AGENTS.local.md` など）。まだ `git add` していないだけの新しいファイルは拒否する。`.git/` の中も拒否する
+- gitignore 済みで、git が追跡していないファイルの編集（`git check-ignore` で判定する。`memory/`、`.cursor/plans/`、`AGENTS.local.md` など）。まだ `git add` していないだけの新しいファイルは拒否する。`.git/` の中も拒否する。Claude Code と Codex には承認を返さず、各製品の通常の権限確認に任せる（`.env` などの設定まで自動で承認しないため）
 - 読み取り専用 git と `git worktree add|list|prune|remove`
 - worktree 内での編集と git 書き込み
 - 一時ディレクトリ（`/tmp`、`$TMPDIR`）の下にある使い捨てリポジトリでの編集と git 書き込み（`git -C <使い捨てリポジトリ>` を含む）。skill の動作確認に使う検証用リポジトリはここに作る
