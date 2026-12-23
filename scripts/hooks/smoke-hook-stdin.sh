@@ -18,6 +18,7 @@ trap cleanup EXIT
 sandbox="$(mktemp -d "${TMPDIR:-/tmp}/twin-soul-hook-stdin.XXXXXX")"
 git -C "$sandbox" init -q
 printf '%s\n' "original agents" >"$sandbox/AGENTS.md"
+printf '%s\n' "memory/" ".worktrees/" "AGENTS.local.md" >"$sandbox/.gitignore"
 mkdir -p "$sandbox/memory" "$sandbox/.cursor/plans"
 printf '%s\n' "note" >"$sandbox/memory/handoff.md"
 git -C "$sandbox" add AGENTS.md
@@ -66,6 +67,17 @@ import json
 print(json.dumps({
   "tool_name": "Write",
   "tool_input": {"path": "$sandbox/memory/handoff.md"},
+  "cwd": "$sandbox",
+}))
+PY
+)" allow
+
+run_case allow-ignored-file preToolUse "$(
+  python3 - <<PY
+import json
+print(json.dumps({
+  "tool_name": "Write",
+  "tool_input": {"path": "$sandbox/AGENTS.local.md"},
   "cwd": "$sandbox",
 }))
 PY
@@ -122,5 +134,14 @@ print(json.dumps({
 }))
 PY
 )" allow
+
+# Claude Code には承認を返さず、通常の権限確認に任せる
+out="$(printf '%s\n' "{\"tool_name\": \"Write\", \"tool_input\": {\"file_path\": \"$sandbox/AGENTS.local.md\"}, \"cwd\": \"$sandbox\"}" |
+  python3 "$sandbox/scripts/hooks/guard-main-checkout.py" --runtime claude --event preToolUse)"
+if [[ -n "$out" ]]; then
+  echo "失敗: claude-ignored-file-no-decision body=$out" >&2
+  exit 1
+fi
+echo "ok: claude-ignored-file-no-decision"
 
 echo "STDIN SMOKE PASSED"

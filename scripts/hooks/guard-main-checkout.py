@@ -20,11 +20,8 @@ NEXT_STEP = (
     "を実行し、`.worktrees/wt-<name>/` 配下を編集してください。"
 )
 
-ALLOW_RELATIVE_PREFIXES = (
-    "memory/",
-    ".cursor/plans/",
-    ".worktrees/",
-)
+# .env や mise.local.toml も当たるので、hook からは承認せず、通常の権限確認に任せる
+IGNORED_REASON = "gitignore 済みなので hook では止めない"
 
 GIT_READONLY = {
     "status",
@@ -100,6 +97,8 @@ def log(message: str) -> None:
 
 def emit(runtime: str, event: str, allowed: bool, reason: str) -> int:
     if runtime == "claude":
+        if reason == IGNORED_REASON:
+            return 0
         hook_event = "PreToolUse"
         payload = {
             "hookSpecificOutput": {
@@ -187,12 +186,24 @@ def is_named_worktree(toplevel: Path) -> bool:
     return ".worktrees" in toplevel.parts
 
 
-def is_allowed_relative(path: Path, main_root: Path) -> bool:
+def is_ignored(path: Path, main_root: Path) -> bool:
     try:
-        rel = path.resolve().relative_to(main_root.resolve()).as_posix()
+        rel = path.resolve().relative_to(main_root.resolve())
     except ValueError:
         return False
-    return any(rel == prefix.rstrip("/") or rel.startswith(prefix) for prefix in ALLOW_RELATIVE_PREFIXES)
+    # .git/refs/tags/ のように、.git/ の中も .gitignore のパターンに当たることがある
+    # macOS は大文字小文字を区別しないので、.GIT も同じ場所を指す
+    if rel.parts and rel.parts[0].casefold() == ".git":
+        return False
+    # 追跡中のファイルは、パターンに当たっても ignore 扱いにならない
+    result = subprocess.run(
+        ["git", "check-ignore", "-q", "--", rel.as_posix()],
+        cwd=str(main_root),
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+        check=False,
+    )
+    return result.returncode == 0
 
 
 def classify_edit(path: Path, cwd: Path) -> tuple[bool, str]:
@@ -206,10 +217,10 @@ def classify_edit(path: Path, cwd: Path) -> tuple[bool, str]:
         return classify_other_repo(toplevel)
     if is_named_worktree(toplevel) and not is_under(path, toplevel):
         return False, NEXT_STEP
-    if is_allowed_relative(path, main_root):
-        return True, "許可リスト内"
     if is_named_worktree(toplevel):
         return True, "worktree 内"
+    if is_ignored(path, main_root):
+        return True, IGNORED_REASON
     return False, NEXT_STEP
 
 
@@ -331,10 +342,14 @@ def classify_apply_patch(command: str, cwd: Path) -> tuple[bool, str]:
     paths = extract_apply_patch_paths(command, cwd)
     if not paths:
         return True, "apply_patch の対象パスが無いので許可"
+    ignored = False
     for path in paths:
         allowed, reason = classify_edit(path, cwd)
         if not allowed:
             return False, reason
+        ignored = ignored or reason == IGNORED_REASON
+    if ignored:
+        return True, IGNORED_REASON
     return True, "apply_patch の全パスが許可"
 
 
@@ -403,7 +418,12 @@ def run_self_test() -> int:
     with tempfile.TemporaryDirectory(prefix="guard-main-checkout-") as tmp:
         root = Path(tmp)
         subprocess.check_call(["git", "init"], cwd=root, stdout=subprocess.DEVNULL)
+        (root / ".gitignore").write_text(
+            "memory/\n.cursor/plans/*\n.worktrees/\n*.local.md\ntags\n", encoding="utf-8"
+        )
         (root / "AGENTS.md").write_text("orig\n", encoding="utf-8")
+        (root / "tracked.local.md").write_text("orig\n", encoding="utf-8")
+        subprocess.check_call(["git", "add", "-f", "tracked.local.md"], cwd=root)
         (root / "memory").mkdir()
         (root / "memory" / "handoff.md").write_text("note\n", encoding="utf-8")
         (root / ".cursor" / "plans").mkdir(parents=True)
@@ -422,6 +442,17 @@ def run_self_test() -> int:
         check("allow memory", allowed, True)
         allowed, _ = classify_edit(root / ".cursor" / "plans" / "x.md", root)
         check("allow plans", allowed, True)
+        allowed, _ = classify_edit(root / "AGENTS.local.md", root)
+        check("allow ignored file", allowed, True)
+        allowed, _ = classify_edit(root / "new.md", root)
+        check("deny untracked file that is not ignored", allowed, False)
+        allowed, _ = classify_edit(root / "tracked.local.md", root)
+        check("deny tracked file matching ignore pattern", allowed, False)
+        for git_dir in (".git", ".GIT"):
+            allowed, _ = classify_edit(root / git_dir / "refs" / "tags" / "x", root)
+            check(f"deny {git_dir} internals matching ignore pattern", allowed, False)
+        allowed, _ = classify_edit(root / ".worktrees" / "wt-new" / "a.md", root)
+        check("allow path in worktree not created yet", allowed, True)
         allowed, _ = classify_edit(worktree / "AGENTS.md", root)
         check("allow worktree path from main cwd", allowed, True)
         allowed, _ = classify_edit(worktree / "AGENTS.md", worktree)
@@ -448,8 +479,10 @@ def run_self_test() -> int:
         if NEXT_STEP not in reason:
             failures.append("apply_patch deny reason missing next step")
         allow_patch = f"*** Update File: {root / 'memory' / 'handoff.md'}\n@@\n-note\n+hello\n"
-        allowed, _ = classify_apply_patch(allow_patch, root)
+        allowed, reason = classify_apply_patch(allow_patch, root)
         check("allow apply_patch memory", allowed, True)
+        if reason != IGNORED_REASON:
+            failures.append("apply_patch on ignored file must not approve")
 
         # scratch/ を一時ディレクトリに見立てる。unrelated-repo はその外にある無関係なリポジトリ
         scratch = Path(tmp) / "scratch"

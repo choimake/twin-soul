@@ -4,6 +4,8 @@
 
 採用済み (2026-08-21)
 
+一部変更: [0016-allow-editing-gitignored-files-on-main-checkout.md](0016-allow-editing-gitignored-files-on-main-checkout.md)（main checkout で編集してよいファイルの範囲、2026-12-23）
+
 ## 背景
 
 [rules/worktree-workflow.md](../rules/worktree-workflow.md) は worktree 隔離を書いていたが、「使うかはプロジェクト次第」で任意だった。`rules/` に方針を書いても実行環境には自動で読み込まれないため、エージェントが読まず main checkout で編集する例が多かった。

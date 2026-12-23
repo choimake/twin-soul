@@ -38,6 +38,7 @@ cp "$root/scripts/hooks/guard-main-checkout.sh" "$sandbox/scripts/hooks/"
 cp "$root/.cursor/hooks.json" "$sandbox/.cursor/hooks.json"
 chmod +x "$sandbox/scripts/hooks/guard-main-checkout.sh"
 printf '%s\n' "original agents" >"$sandbox/AGENTS.md"
+printf '%s\n' "memory/" ".worktrees/" >"$sandbox/.gitignore"
 printf '%s\n' "# Handoff" >"$sandbox/memory/handoff.md"
 
 git -C "$sandbox" init -q

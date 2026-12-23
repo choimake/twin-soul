@@ -46,7 +46,7 @@
 ## 変更作業
 
 - 変更は `.worktrees/` の git worktree で進める。main checkout では編集しない
-- 例外: `memory/` と調査・plan 作成（`.cursor/plans/`）
+- 例外: gitignore 済みで git が管理しないファイル（`memory/`、`.cursor/plans/`、`AGENTS.local.md`、`CLAUDE.local.md` など）は main checkout で編集してよい
 - hook が main 上の編集と `git add` / `commit` / `push` を止める
 - 手順は `rules/worktree-workflow.md`
 
