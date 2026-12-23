@@ -31,16 +31,10 @@ depends = ["build"]
 description = "Start dev server"
 ```
 
-### includes で TOML を分割
+### TOML を別ファイルに分割
 
 ```toml
-# ルート mise.toml
-[task_config]
-includes = [".mise/tasks/*.toml"]
-```
-
-```toml
-# .mise/tasks/check.toml（includes 先）— [tasks.] なし
+# .mise/tasks/check.toml（既定ディレクトリなので includes は不要）— [tasks.] なし
 [lint-all]
 description = "Run all linters"
 quiet = true
