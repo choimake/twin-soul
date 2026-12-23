@@ -5,6 +5,10 @@
 # skills/gitignore/assets/memory.gitignore から同期
 memory/
 
+# 個人用のエージェント指示（共有しない）
+/AGENTS.local.md
+/CLAUDE.local.md
+
 # git worktree 作業領域
 # skills/gitignore/assets/worktrees.gitignore から同期
 .worktrees/

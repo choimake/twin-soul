@@ -20,12 +20,6 @@ NEXT_STEP = (
     "を実行し、`.worktrees/wt-<name>/` 配下を編集してください。"
 )
 
-ALLOW_RELATIVE_PREFIXES = (
-    "memory/",
-    ".cursor/plans/",
-    ".worktrees/",
-)
-
 GIT_READONLY = {
     "status",
     "log",
@@ -187,12 +181,23 @@ def is_named_worktree(toplevel: Path) -> bool:
     return ".worktrees" in toplevel.parts
 
 
-def is_allowed_relative(path: Path, main_root: Path) -> bool:
+def is_ignored(path: Path, main_root: Path) -> bool:
     try:
-        rel = path.resolve().relative_to(main_root.resolve()).as_posix()
+        rel = path.resolve().relative_to(main_root.resolve())
     except ValueError:
         return False
-    return any(rel == prefix.rstrip("/") or rel.startswith(prefix) for prefix in ALLOW_RELATIVE_PREFIXES)
+    # .git/refs/tags/ のように、.git/ の中も .gitignore のパターンに当たることがある
+    if rel.parts[:1] == (".git",):
+        return False
+    # 追跡中のファイルは、パターンに当たっても ignore 扱いにならない
+    result = subprocess.run(
+        ["git", "check-ignore", "-q", "--", rel.as_posix()],
+        cwd=str(main_root),
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+        check=False,
+    )
+    return result.returncode == 0
 
 
 def classify_edit(path: Path, cwd: Path) -> tuple[bool, str]:
@@ -206,10 +211,10 @@ def classify_edit(path: Path, cwd: Path) -> tuple[bool, str]:
         return classify_other_repo(toplevel)
     if is_named_worktree(toplevel) and not is_under(path, toplevel):
         return False, NEXT_STEP
-    if is_allowed_relative(path, main_root):
-        return True, "許可リスト内"
     if is_named_worktree(toplevel):
         return True, "worktree 内"
+    if is_ignored(path, main_root):
+        return True, "gitignore 済みなので許可"
     return False, NEXT_STEP
 
 
@@ -403,7 +408,12 @@ def run_self_test() -> int:
     with tempfile.TemporaryDirectory(prefix="guard-main-checkout-") as tmp:
         root = Path(tmp)
         subprocess.check_call(["git", "init"], cwd=root, stdout=subprocess.DEVNULL)
+        (root / ".gitignore").write_text(
+            "memory/\n.cursor/plans/*\n.worktrees/\n*.local.md\ntags\n", encoding="utf-8"
+        )
         (root / "AGENTS.md").write_text("orig\n", encoding="utf-8")
+        (root / "tracked.local.md").write_text("orig\n", encoding="utf-8")
+        subprocess.check_call(["git", "add", "-f", "tracked.local.md"], cwd=root)
         (root / "memory").mkdir()
         (root / "memory" / "handoff.md").write_text("note\n", encoding="utf-8")
         (root / ".cursor" / "plans").mkdir(parents=True)
@@ -422,6 +432,16 @@ def run_self_test() -> int:
         check("allow memory", allowed, True)
         allowed, _ = classify_edit(root / ".cursor" / "plans" / "x.md", root)
         check("allow plans", allowed, True)
+        allowed, _ = classify_edit(root / "AGENTS.local.md", root)
+        check("allow ignored file", allowed, True)
+        allowed, _ = classify_edit(root / "new.md", root)
+        check("deny untracked file that is not ignored", allowed, False)
+        allowed, _ = classify_edit(root / "tracked.local.md", root)
+        check("deny tracked file matching ignore pattern", allowed, False)
+        allowed, _ = classify_edit(root / ".git" / "refs" / "tags" / "x", root)
+        check("deny .git internals matching ignore pattern", allowed, False)
+        allowed, _ = classify_edit(root / ".worktrees" / "wt-new" / "a.md", root)
+        check("allow path in worktree not created yet", allowed, True)
         allowed, _ = classify_edit(worktree / "AGENTS.md", root)
         check("allow worktree path from main cwd", allowed, True)
         allowed, _ = classify_edit(worktree / "AGENTS.md", worktree)

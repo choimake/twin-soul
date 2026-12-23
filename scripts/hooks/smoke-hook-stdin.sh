@@ -18,6 +18,7 @@ trap cleanup EXIT
 sandbox="$(mktemp -d "${TMPDIR:-/tmp}/twin-soul-hook-stdin.XXXXXX")"
 git -C "$sandbox" init -q
 printf '%s\n' "original agents" >"$sandbox/AGENTS.md"
+printf '%s\n' "memory/" ".worktrees/" "AGENTS.local.md" >"$sandbox/.gitignore"
 mkdir -p "$sandbox/memory" "$sandbox/.cursor/plans"
 printf '%s\n' "note" >"$sandbox/memory/handoff.md"
 git -C "$sandbox" add AGENTS.md
@@ -66,6 +67,17 @@ import json
 print(json.dumps({
   "tool_name": "Write",
   "tool_input": {"path": "$sandbox/memory/handoff.md"},
+  "cwd": "$sandbox",
+}))
+PY
+)" allow
+
+run_case allow-ignored-file preToolUse "$(
+  python3 - <<PY
+import json
+print(json.dumps({
+  "tool_name": "Write",
+  "tool_input": {"path": "$sandbox/AGENTS.local.md"},
   "cwd": "$sandbox",
 }))
 PY

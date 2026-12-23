@@ -23,6 +23,7 @@ main でよいもの:
 - 調査と読み取り
 - plan 作成（`.cursor/plans/`）
 - `memory/` への作業記録
+- そのほか、gitignore 済みで git が管理しないファイルの編集（個人用の指示を書く `AGENTS.local.md` と `CLAUDE.local.md` など）。ただし skill の展開先（`.agents/skills/`、`.claude/skills/`）は直接編集せず、`skills/` を直して同期する
 - `git worktree add|list|prune|remove`
 
 ## ディレクトリ配置
@@ -139,14 +140,14 @@ twin-soul では必須。判定するのは [../scripts/hooks/guard-main-checkou
 
 拒否するもの:
 
-- main checkout 上の、許可リスト外ファイルへの Write / StrReplace / Delete（Claude 側は Edit / Write / MultiEdit）
+- main checkout 上の、gitignore していないファイルへの Write / StrReplace / Delete（Claude 側は Edit / Write / MultiEdit）
 - main 上の `git add` / `commit` / `push` / `rebase` / `merge`
 - worktree セッションから親 checkout への漏れ書き
 - twin-soul 以外で、一時ディレクトリの外にあるリポジトリへの編集と git 書き込み
 
 許可するもの:
 
-- `memory/`、`.cursor/plans/`、`.worktrees/` 配下
+- gitignore 済みで、git が追跡していないファイルの編集（`git check-ignore` で判定する。`memory/`、`.cursor/plans/`、`AGENTS.local.md` など）。まだ `git add` していないだけの新しいファイルは拒否する。`.git/` の中も拒否する
 - 読み取り専用 git と `git worktree add|list|prune|remove`
 - worktree 内での編集と git 書き込み
 - 一時ディレクトリ（`/tmp`、`$TMPDIR`）の下にある使い捨てリポジトリでの編集と git 書き込み（`git -C <使い捨てリポジトリ>` を含む）。skill の動作確認に使う検証用リポジトリはここに作る
