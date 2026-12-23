@@ -128,7 +128,7 @@ mise run --skip-tools <gate>    # CI 相当
 
 ```yaml
 - uses: actions/checkout@<full-commit-sha>   # v6 系など
-- uses: jdx/mise-action@<full-commit-sha>    # v5 系（2026-12 時点の最新は v5.6.0）
+- uses: jdx/mise-action@<full-commit-sha>    # v5 系
 ```
 
 テンプレの `<full-commit-sha>` は説明用プレースホルダ。既存 workflow を改変するとき `@v5` のようなタグに戻さない。
