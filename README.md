@@ -21,15 +21,15 @@
 pipx install apm-cli==1.0.0
 ```
 
-利用先リポジトリのルートで、使いたい skill を指定します。次は `planner` を Cursor と Claude Code に入れる例です。
+利用先リポジトリのルートで、使いたい skill を指定します。次は `universal-code-reviewer` を Cursor と Claude Code に入れる例です。
 
 ```bash
-apm install choimake/twin-soul/skills/planner#main --target cursor,claude
+apm install choimake/twin-soul/skills/universal-code-reviewer#main --target cursor,claude
 ```
 
 期待する結果:
 
-- `.agents/skills/planner/`（Cursor 向け）と `.claude/skills/planner/`（Claude Code 向け）ができる
+- `.agents/skills/universal-code-reviewer/`（Cursor 向け）と `.claude/skills/universal-code-reviewer/`（Claude Code 向け）ができる
 - `apm.yml` に依存が、`apm.lock.yaml` に導入した commit が記録される
 
 `apm.yml` と `apm.lock.yaml` はコミットし、展開された skill はコミットしません。全 skill の一括導入、バージョンの固定、更新は [specs/installing-shared-skills.md](specs/installing-shared-skills.md) を参照してください。
@@ -49,7 +49,6 @@ apm install choimake/twin-soul/skills/planner#main --target cursor,claude
 - **migrations-script**: 一度きりの移行スクリプト、データ修正、読むだけの本番集計を計画・作成・レビューする（[詳細](skills/migrations-script/SKILL.md)）
 - **mise-guide**: mise のツール管理、環境変数、task、CI 連携を設定する（[詳細](skills/mise-guide/SKILL.md)）
 - **pbi**: プロダクトバックログアイテム（PBI）を起案・レビューする（[詳細](skills/pbi/SKILL.md)）
-- **planner**: 実装計画の下書きを作り、品質を確認する（[詳細](skills/planner/SKILL.md)）
 - **readme**: README を作成・改稿・レビューする（[詳細](skills/readme/SKILL.md)）
 - **requirements-definition**: 小規模プロダクトの要求定義を整理・レビューする（[詳細](skills/requirements-definition/SKILL.md)）
 - **skill-creator**: Agent Skill を作成・改稿・分割する（[詳細](skills/skill-creator/SKILL.md)）
