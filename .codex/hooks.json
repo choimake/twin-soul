@@ -7,7 +7,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash scripts/hooks/guard-main-checkout.sh --runtime claude --event preToolUse",
+            "command": "bash \"$(git rev-parse --show-toplevel)/scripts/hooks/guard-main-checkout.sh\" --runtime claude --event preToolUse",
             "statusMessage": "main checkout への編集を検査中"
           }
         ]
@@ -17,7 +17,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash scripts/hooks/guard-main-checkout.sh --runtime claude --event beforeShellExecution",
+            "command": "bash \"$(git rev-parse --show-toplevel)/scripts/hooks/guard-main-checkout.sh\" --runtime claude --event beforeShellExecution",
             "statusMessage": "main checkout の git 書き込みを検査中"
           }
         ]

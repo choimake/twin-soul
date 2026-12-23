@@ -136,7 +136,18 @@ twin-soul では必須。判定するのは [../scripts/hooks/guard-main-checkou
 
 - Cursor: [../.cursor/hooks.json](../.cursor/hooks.json) の `preToolUse` と `beforeShellExecution`
 - Claude Code: [../.claude/settings.json](../.claude/settings.json) の `PreToolUse`
-- Codex: [../.codex/hooks.json](../.codex/hooks.json) の `PreToolUse`（`apply_patch` と `Bash`）
+- Codex: [../.codex/hooks.json](../.codex/hooks.json) の `PreToolUse`（`apply_patch` と `Bash`）。使う前に信頼の登録が要る（次の節）
+
+### Codex での信頼の登録
+
+Codex は、プロジェクトの信頼とは別に、hook も 1 つずつ信頼するまで動かさない。未信頼の hook は飛ばされ、編集も commit も通る。`codex exec` では警告も出ない（codex-cli 0.179.0 で確認）。
+
+- 初回と、`.codex/hooks.json` の hook の定義が変わったあとは、main checkout で `codex` を起動し、`/hooks` で内容を確かめて信頼する
+- 登録先は各自の `~/.codex/config.toml` なので、マシンごとに要る。worktree では main checkout 側の `.codex/hooks.json` が使われるので、worktree ごとの登録は要らない
+
+仕様は公式ドキュメントの [Hooks](https://developers.openai.com/codex/hooks) を参照する。
+
+### 判定の内容
 
 拒否するもの:
 
@@ -175,6 +186,6 @@ bash scripts/hooks/smoke-cursor-cli.sh
 
 `smoke-hook-stdin.sh` は Cursor と同じ JSON を hook に流して deny/allow を見る。認証は不要。
 
-`smoke-codex-cli.sh` は `mktemp` した使い捨て repo で `codex exec` を回す。`codex login` が要る。CI には入れない。
+`smoke-codex-cli.sh` は `mktemp` した使い捨て repo で `codex exec` を回す。`codex login` が要る。CI には入れない。hook の信頼の確認を飛ばして判定だけを見るので、通っても、普段の checkout で hook が信頼済みとは限らない。
 
 `smoke-cursor-cli.sh` は同じく使い捨て repo で `agent -p` を回す。`agent login` または `CURSOR_API_KEY` が要る。CI には入れない。
