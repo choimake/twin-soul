@@ -46,7 +46,7 @@ apm install choimake/twin-soul/skills/planner#main --target cursor,claude
 - **gap-analysis**: PRD と検証結果を突き合わせ、実現可否と根拠を表にする（[詳細](skills/gap-analysis/SKILL.md)）
 - **gcp-security-baseline**: Google Cloud 構築時の最低限のセキュリティ・コスト対策を確認する（[詳細](skills/gcp-security-baseline/SKILL.md)）
 - **gitignore**: `.gitignore` を作成・見直しする（[詳細](skills/gitignore/SKILL.md)）
-- **migrations-script**: 一度きりの移行スクリプトやデータ修正を計画・作成・レビューする（[詳細](skills/migrations-script/SKILL.md)）
+- **migrations-script**: 一度きりの移行スクリプト、データ修正、読むだけの本番集計を計画・作成・レビューする（[詳細](skills/migrations-script/SKILL.md)）
 - **mise-guide**: mise のツール管理、環境変数、task、CI 連携を設定する（[詳細](skills/mise-guide/SKILL.md)）
 - **pbi**: プロダクトバックログアイテム（PBI）を起案・レビューする（[詳細](skills/pbi/SKILL.md)）
 - **planner**: 実装計画の下書きを作り、品質を確認する（[詳細](skills/planner/SKILL.md)）
