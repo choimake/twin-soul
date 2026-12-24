@@ -16,8 +16,6 @@ mise は asdf / nvm / direnv / make の代替となる複数言語対応ツー�
 2. **Environment variables** — プロジェクト単位の env（`mise.toml` + local override）
 3. **Tasks** — プロジェクトタスクランナー（CI ゲートのコマンドを 1 か所にまとめる）
 
-**言語**: 説明・提案は **日本語**（コマンド・識別子・設定キーは英語のまま）。
-
 **スコープ**: 各 reference の手順・例は mise 公式ドキュメントと本リポジトリ方針に基づく汎用内容。A/B/B'/C の task レイアウトと原則のみ適用し、各リポジトリのファイル構成はそのリポジトリで決める。
 
 ## 用語（本 skill 内）
@@ -55,7 +53,6 @@ task 追加でレイアウトが不明なら **先に task-layout.md**。
 8. **機械可読 stdout は `mise run --output interleave --quiet <task>`**: `quiet = true` だけでは並列実行時に `[task]` 接頭辞が残る（[tasks.md](references/tasks.md#出力の制御)）。
 9. **task 配置が不明なとき**: [task-layout.md](references/task-layout.md) を先に読む。
 10. **実行前に状態確認**: `mise ls` / `mise config ls`。mise 未導入時は人間向けにパッケージマネージャ等を案内。**エージェントは `curl https://mise.run | sh` を自律実行しない**（サプライチェーンリスク）。
-11. **応答は日本語**: ユーザーが他言語を明示しない限り日本語で説明する。
 
 ## エージェント向け安全制約
 
