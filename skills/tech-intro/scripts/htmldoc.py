@@ -105,16 +105,6 @@ def visible_text(node: Node) -> str:
     return "".join(parts)
 
 
-def visible_text_raw(node: Node) -> str:
-    parts: list[str] = []
-    for child in node.children:
-        if isinstance(child, Text):
-            parts.append(child.data)
-        elif isinstance(child, Node):
-            parts.append(visible_text_raw(child))
-    return "".join(parts)
-
-
 def contains(ancestor: Node, node: Node) -> bool:
     current: Node | None = node
     while current is not None:
