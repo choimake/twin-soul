@@ -32,10 +32,9 @@ from rules_layout import check_external, check_responsive, check_toc
 def check_html(html: str) -> list[str]:
     parser = DocParser()
     parser.feed(html)
-    css = style_text(parser.root)
-    sheet = parse_sheet(css)
+    sheet = parse_sheet(style_text(parser.root))
     findings: list[str] = []
-    check_responsive(parser.root, sheet, css, findings)
+    check_responsive(parser.root, sheet, findings)
     check_external(html, findings)
     check_toc(parser.root, findings)
     check_banned(parser.root, findings)

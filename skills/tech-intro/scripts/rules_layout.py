@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import re
 
-from css import Sheet, first_token, px_value, strip_comments, styles_for
+from css import Sheet, first_token, px_value, styles_for
 from htmldoc import Node, ancestors, contains, norm_heading, visible_text, walk
 
 
@@ -27,7 +27,7 @@ def wraps(node: Node, sheet: Sheet) -> bool:
     return False
 
 
-def check_responsive(root: Node, sheet: Sheet, css: str, findings: list[str]) -> None:
+def check_responsive(root: Node, sheet: Sheet, findings: list[str]) -> None:
     viewport = [
         node
         for node in walk(root)
@@ -35,8 +35,6 @@ def check_responsive(root: Node, sheet: Sheet, css: str, findings: list[str]) ->
     ]
     if not viewport or "width=device-width" not in viewport[0].attrs.get("content", "").replace(" ", ""):
         findings.append("responsive: meta viewport（width=device-width）が無い")
-    if not re.search(r"@media[^{]*max-width", strip_comments(css)):
-        findings.append("responsive: 狭い幅の @media (max-width) が無い")
     for node in walk(root):
         if node.tag == "svg":
             if "viewBox" not in node.attrs and "viewbox" not in node.attrs:

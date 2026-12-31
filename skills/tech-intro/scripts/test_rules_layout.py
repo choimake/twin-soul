@@ -78,7 +78,6 @@ RESPONSIVE_OK = """
 <style>
 body { overflow-wrap: anywhere; }
 .scroll { overflow-x: auto; }
-@media (max-width: 600px) { .a { display: block; } }
 </style>
 <body>
 <svg viewBox="0 0 10 10"></svg>
@@ -91,23 +90,17 @@ body { overflow-wrap: anywhere; }
 
 class ResponsiveTest(unittest.TestCase):
     def run_rule(self, html: str) -> list[str]:
-        root, sheet, css = parse_page(html)
+        root, sheet, _ = parse_page(html)
         findings: list[str] = []
-        check_responsive(root, sheet, css, findings)
+        check_responsive(root, sheet, findings)
         return findings
 
-    def test_fluid_page_passes(self) -> None:
+    def test_fluid_page_without_media_queries_passes(self) -> None:
         self.assertEqual(self.run_rule(RESPONSIVE_OK), [])
 
-    def test_missing_viewport_and_narrow_media(self) -> None:
-        html = RESPONSIVE_OK.replace("width=device-width", "width=1024").replace("max-width", "min-width")
-        self.assertEqual(
-            self.run_rule(html),
-            [
-                "responsive: meta viewport（width=device-width）が無い",
-                "responsive: 狭い幅の @media (max-width) が無い",
-            ],
-        )
+    def test_missing_device_width_fails(self) -> None:
+        html = RESPONSIVE_OK.replace("width=device-width", "width=1024")
+        self.assertEqual(self.run_rule(html), ["responsive: meta viewport（width=device-width）が無い"])
 
     def test_svg_without_viewbox_and_fixed_width(self) -> None:
         html = RESPONSIVE_OK.replace('<svg viewBox="0 0 10 10">', '<svg width="800">')
