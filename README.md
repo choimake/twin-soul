@@ -56,8 +56,8 @@ apm install choimake/twin-soul/skills/universal-code-reviewer#main --target curs
 - **so-what**: 「課題、どう変わるか、どう嬉しいか」の 3 点で短く説明する（[詳細](skills/so-what/SKILL.md)）
 - **tech-intro**: 知らない技術の入門教材を、図とクイズ付きの HTML で作る（[詳細](skills/tech-intro/SKILL.md)）
 - **testcode**: テストコードを作成・改善・評価する（[詳細](skills/testcode/SKILL.md)）
-- **tldr**: 長い情報を前提と要点に分けて短く伝える（[詳細](skills/tldr/SKILL.md)）
-- **tradeoff**: 選んだ解決策のトレードオフを、選ばなかった案や選び直す条件とあわせて短く説明する（[詳細](skills/tradeoff/SKILL.md)）
+- **tldr**: 判断や行動に必要な前提と要点を短く伝える（[詳細](skills/tldr/SKILL.md)）
+- **tradeoff**: 何を優先し、引き換えに何を諦めたかを短く説明する（[詳細](skills/tradeoff/SKILL.md)）
 - **universal-code-reviewer**: 汎用の観点でコードや PR をレビューする（[詳細](skills/universal-code-reviewer/SKILL.md)）
 - **use-case-description**: ユーザーストーリーなどからユースケース記述を作る（[詳細](skills/use-case-description/SKILL.md)）
 - **verification-loop**: 実装とレビューを別のサブエージェントに分け、合格まで修正を回す（[詳細](skills/verification-loop/SKILL.md)）

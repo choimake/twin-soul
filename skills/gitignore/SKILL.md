@@ -7,40 +7,11 @@ compatibility: Requires git and network access to github.com to fetch templates;
 
 # Gitignore
 
-## 目的
+対象リポジトリのルートで、追跡するソースを隠さず、機密や生成物を誤って含めないようにする。既存の手書きルールと生成部分を区別する。
 
-生成由来と手書きの境界を壊さない。追跡すべきソースを ignore することと、機密を含む file を ignore し漏らすことはコスト大。粒度より境界の明確さを優先。
+- レビューでは指定範囲を優先する。個別の行についてなら、何に一致し、何が残るかを答える。全体の見直しなら既存ファイルと必要な手掛かりから、不足や過剰な除外を調べる。
+- 下書きでは [テンプレートの選び方](references/template-selection.md) に沿って、依頼者の指定、リポジトリの手掛かり、[自動推定](references/auto-detection.md) の順に候補を絞る。選定理由を伝え、取得には [補助スクリプト](references/helper-script.md) を使う。取得できない場合は候補と代替策を伝える。必要なら [手書きルール](references/custom-rules.md) を加える。
+- [レビュー観点](references/rules/) で確かめ、問題があれば重要な順に伝える。下書きに重大な問題があれば同じ応答内で直して再確認する（最大 2 回）。レビューだけなら結論と根拠を簡潔に返す。下書きではそのまま使える本文案を返し、指摘がなければレビュー報告を省く。[レビュー例](assets/review-output-template.md) は必要なときだけ使う。
+- 書き込みは依頼と保存先の指定があり、レビューで重大な指摘が残っていない場合だけ行う。[既存ファイルの更新方法](references/existing-gitignore.md) に従い、手書きルールが残ったか確認する。
 
-## 使う場面
-
-- `.gitignore` 新規作成時
-- 既存 `.gitignore` の不足・過剰項目の見直し時
-- `github/gitignore` から OS・言語・IDE テンプレート取得時
-- リポジトリの手掛かりから ignore 候補を自動推定したいとき
-- `github/gitignore` にない tool 用の custom ignore 追加時
-- ローカル成果物の ignore 範囲整理時
-
-## 手順
-
-1. 対象リポジトリ・保存先・技術スタック・作業環境を確認。曖昧なら `@path` や用途を確認。
-2. `review` / `draft` / `write-file` を判定。未指定なら既存 `.gitignore` あり→`review`、なし→`draft`。
-3. 既存 `.gitignore` と判断に必要な最小限の手掛かりだけ読む。必要なら `bash <skill のパス>/scripts/fetch-gitignore.sh detect <target-path>` で候補を先出し（`<skill のパス>` は [references/helper-script.md](references/helper-script.md) を参照）。詳細は [references/auto-detection.md](references/auto-detection.md) を参照。
-4. ユーザー指定・リポジトリの手掛かり・自動推定結果の順で `github/gitignore` テンプレート候補を決定。それでも足りなければ確認質問をし、よくある補助 template の提案は最後にする。取得には [references/helper-script.md](references/helper-script.md) の `detect|auto|list` を使用。template 選定は [references/template-selection.md](references/template-selection.md)、custom ルールは [references/custom-rules.md](references/custom-rules.md) を参照。
-5. 出力生成: `review`→不足・過剰・推奨テンプレート一覧と必要なら custom ルールを返す。`draft`→テンプレート取得結果に custom block を追加して file-ready な `.gitignore` 案を返す。既存 file 更新は [references/existing-gitignore.md](references/existing-gitignore.md)、出力形式は [references/output-modes.md](references/output-modes.md) を参照。
-6. 自動レビュー（`review` および `draft` 時）: `references/rules/` をファイル名順で適用し、[assets/review-output-template.md](assets/review-output-template.md) 形式で結果を添付。重大指摘あり→`draft` では本文案を修正して同一ターン内で再レビュー（最大 2 回）、`review` では修正を促す。重大なし→「レビュー合格。ユーザー承認を求める」。
-7. `write-file`→保存先が明示された場合のみ実行。保存前に rules レビュー合格を確認。既存手書きルールを保持して更新。generated block と custom block の由来が混ざらない書き方を優先。
-8. 取得失敗・template 不明時は使えそうな template 名・fallback 方針・追加確認事項だけ返す。
-
-## 期待する出力
-
-- リポジトリから自動推定した template 候補と妥当性確認
-- `github/gitignore` テンプレート名と選定理由
-- `github/gitignore` にない tool の custom ignore ルール
-- 既存 `.gitignore` を壊しにくい更新方針または file-ready な本文案
-- `references/rules/` に基づくレビュー結果（重大 / 提案 / 任意）
-- 取得失敗時の fallback と追加確認事項
-
-## 検証
-
-- `review` / `draft` の返答に、`references/rules/` をファイル名順に適用したレビュー結果が `assets/review-output-template.md` の形式で付いている
-- `write-file` では、レビュー合格を確かめてから保存し、既存の手書きルールが残っている
+指定がなければ既存ファイルはレビュー、新規は下書きにする。返し方の詳細は [出力モード](references/output-modes.md) を参照する。

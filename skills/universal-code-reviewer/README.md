@@ -4,8 +4,8 @@
 
 ## 概要
 
-- `@path` を起点にレビュー対象を絞る
-- `references/rules/` 配下の観点を順番に適用する
+- 貼られたコードや `@path`、PR からレビュー対象を絞る
+- `references/rules/` 配下から依頼に合う観点を使う
 - ルール名と優先度が分かる形で指摘を返す
 - 必要な場合だけ追加で見たいファイルを提案する
 
@@ -20,7 +20,7 @@
 前提:
 
 - `skills/universal-code-reviewer/` 配下のファイルを参照できること
-- レビュー対象の `@path`、または PR / 差分などの対象範囲が分かること
+- 貼られたコード、`@path`、PR、差分などから対象範囲が分かること
 
 `/universal-code-reviewer` で呼び出して使う。
 
@@ -44,7 +44,7 @@
 
 - Skill 本体: [`SKILL.md`](SKILL.md)
 - 判断基準と出力方針: [`references/universal-code-reviewer-knowledge.md`](references/universal-code-reviewer-knowledge.md)
-- レビュー時の骨格: [`assets/review-output-template.md`](assets/review-output-template.md)
+- レビューの出力例: [`assets/review-output-template.md`](assets/review-output-template.md)
 - 個別ルール: [`references/rules/`](references/rules/)
 
 この skill では、個別ルールの本文を `references/rules/` に置く。これは skill の下位構成であり、トップレベル `rules/` のようなリポジトリ横断方針とは別物として扱う。

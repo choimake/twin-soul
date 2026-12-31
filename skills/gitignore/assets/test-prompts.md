@@ -7,7 +7,7 @@
 - Coverage: リポジトリ自動推定、新規作成、既存更新、custom 手書きルールをそれぞれ見られるようにする
 - Diversity check: 言語、OS、依頼の粒度を変え、同じ言い換えだけの prompt 群にしない
 - Overfitting risk: Node 系の定番ケースだけに最適化して、曖昧なリポジトリや既存 `.gitignore` 更新を落とさないかを見る
-- Review loop: `draft` / `review` 後に `references/rules/` が適用され、`assets/review-output-template.md` 形式で結果が返るか
+- Review loop: `draft` / `review` で該当するルールを確認し、指摘がなければ下書きにレビュー報告を付けず、レビューだけなら結論と根拠を返すか
 
 ## プロンプト 1
 
