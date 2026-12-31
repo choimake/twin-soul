@@ -97,13 +97,13 @@ def log(message: str) -> None:
 
 def emit(runtime: str, event: str, allowed: bool, reason: str) -> int:
     if runtime == "claude":
-        if reason == IGNORED_REASON:
+        # Codex と Claude Code の通常の権限確認に任せ、拒否だけを通知する。
+        if allowed:
             return 0
-        hook_event = "PreToolUse"
         payload = {
             "hookSpecificOutput": {
-                "hookEventName": hook_event,
-                "permissionDecision": "allow" if allowed else "deny",
+                "hookEventName": "PreToolUse",
+                "permissionDecision": "deny",
                 "permissionDecisionReason": reason,
             }
         }

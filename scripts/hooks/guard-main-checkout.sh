@@ -36,9 +36,7 @@ if ! command -v python3 >/dev/null 2>&1; then
     echo "SELF-TEST SKIPPED: python3 が無い" >&2
     exit 1
   fi
-  if [[ "$runtime" == "claude" ]]; then
-    printf '%s\n' '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"allow","permissionDecisionReason":"python3 が無いので fail-open"}}'
-  else
+  if [[ "$runtime" == "cursor" ]]; then
     printf '%s\n' '{"permission":"allow"}'
   fi
   exit 0
