@@ -158,12 +158,14 @@ Codex は、プロジェクトの信頼とは別に、hook も 1 つずつ信頼
 
 許可するもの:
 
-- gitignore 済みで、git が追跡していないファイルの編集（`git check-ignore` で判定する。`memory/`、`.cursor/plans/`、`AGENTS.local.md` など）。まだ `git add` していないだけの新しいファイルは拒否する。`.git/` の中も拒否する。Claude Code と Codex には承認を返さず、各製品の通常の権限確認に任せる（`.env` などの設定まで自動で承認しないため）
+- gitignore 済みで、git が追跡していないファイルの編集（`git check-ignore` で判定する。`memory/`、`.cursor/plans/`、`AGENTS.local.md` など）。まだ `git add` していないだけの新しいファイルは拒否する。`.git/` の中も拒否する。
 - 読み取り専用 git と `git worktree add|list|prune|remove`
 - worktree 内での編集と git 書き込み
 - 一時ディレクトリ（`/tmp`、`$TMPDIR`）の下にある使い捨てリポジトリでの編集と git 書き込み（`git -C <使い捨てリポジトリ>` を含む）。skill の動作確認に使う検証用リポジトリはここに作る
 
-hook が壊れたとき、または `python3` が無いときは fail-open（許可して警告）する。作業を止めないため。
+入力を読めないときや `python3` が無いときは、警告を出して処理を続ける。
+
+Claude Code と Codex の `PreToolUse` には、拒否するときだけ `deny` と理由を返す。それ以外は標準出力を空にして終了コード 0 で終え、各製品の通常の権限確認に任せる。Cursor には `permission` で `allow` か `deny` を返す。
 
 他の rule を hook に足すのは、例外がなく、許可か拒否かではっきり分かれ、ツール入力だけで判定でき、ドキュメントにしたあと繰り返して破られたときだけ。判断が要る本文は索引と `rules/` に残す。
 
@@ -184,7 +186,7 @@ bash scripts/hooks/smoke-codex-cli.sh
 bash scripts/hooks/smoke-cursor-cli.sh
 ```
 
-`smoke-hook-stdin.sh` は Cursor と同じ JSON を hook に流して deny/allow を見る。認証は不要。
+`smoke-hook-stdin.sh` は各製品の入力例を hook に渡し、Cursor の許可・拒否と、Claude Code・Codex の無出力・拒否を確認する。認証は不要。
 
 `smoke-codex-cli.sh` は `mktemp` した使い捨て repo で `codex exec` を回す。`codex login` が要る。CI には入れない。hook の信頼の確認を飛ばして判定だけを見るので、通っても、普段の checkout で hook が信頼済みとは限らない。
 

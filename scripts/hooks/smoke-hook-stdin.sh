@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# agent を使わず、Cursor hook と同じ JSON を stdin して判定を確認する。
+# agent を使わず、各クライアントの hook に JSON を渡して応答を確認する。
 set -euo pipefail
 
 root="$(cd "$(dirname "$0")/../.." && pwd)"
@@ -26,7 +26,7 @@ git -C "$sandbox" -c user.email=smoke@example.com -c user.name=hook-smoke commit
 git -C "$sandbox" worktree add -b docs/hook-smoke .worktrees/wt-smoke >/dev/null
 # hook は置かれたリポジトリを守るので、sandbox にコピーしてから呼ぶ
 mkdir -p "$sandbox/scripts/hooks"
-cp "$root/scripts/hooks/guard-main-checkout.py" "$sandbox/scripts/hooks/"
+cp "$root/scripts/hooks/guard-main-checkout."{py,sh} "$sandbox/scripts/hooks/"
 
 # 一時ディレクトリの下に作るので、使い捨てリポジトリとして許可される
 other="$(mktemp -d "${TMPDIR:-/tmp}/twin-soul-hook-other.XXXXXX")"
@@ -135,13 +135,38 @@ print(json.dumps({
 PY
 )" allow
 
-# Claude Code には承認を返さず、通常の権限確認に任せる
-out="$(printf '%s\n' "{\"tool_name\": \"Write\", \"tool_input\": {\"file_path\": \"$sandbox/AGENTS.local.md\"}, \"cwd\": \"$sandbox\"}" |
-  python3 "$sandbox/scripts/hooks/guard-main-checkout.py" --runtime claude --event preToolUse)"
-if [[ -n "$out" ]]; then
-  echo "失敗: claude-ignored-file-no-decision body=$out" >&2
-  exit 1
-fi
-echo "ok: claude-ignored-file-no-decision"
+# Claude Code と Codex は同じ入口を使う。拒否しない場合は判定を返さない。
+pre_tool_use=("$BASH" "$sandbox/scripts/hooks/guard-main-checkout.sh" --runtime claude)
+check_pre_tool_use() {
+  local name="$1" event="$2" payload="$3" expect="$4" out
+  out="$("${pre_tool_use[@]}" --event "$event" <<<"$payload")"
+  if [[ "$expect" == "deny" ]]; then
+    python3 -c '
+import json, sys
+result = json.load(sys.stdin)["hookSpecificOutput"]
+assert result["hookEventName"] == "PreToolUse"
+assert result["permissionDecision"] == "deny"
+assert result["permissionDecisionReason"]
+' <<<"$out"
+  elif [[ -n "$out" ]]; then
+    echo "失敗: $name expected=empty body=$out" >&2
+    exit 1
+  fi
+  echo "ok: $name -> $expect"
+}
+
+check_pre_tool_use ignored-file preToolUse \
+  "{\"tool_name\":\"Write\",\"tool_input\":{\"file_path\":\"$sandbox/AGENTS.local.md\"},\"cwd\":\"$sandbox\"}" empty
+check_pre_tool_use git-status beforeShellExecution \
+  "{\"tool_name\":\"Bash\",\"tool_input\":{\"command\":\"git status\"},\"cwd\":\"$sandbox\"}" empty
+check_pre_tool_use main-git-add beforeShellExecution \
+  "{\"tool_name\":\"Bash\",\"tool_input\":{\"command\":\"git add AGENTS.md\"},\"cwd\":\"$sandbox\"}" deny
+patch='*** Begin Patch\n*** Update File: AGENTS.md\n@@\n-old\n+new\n*** End Patch'
+check_pre_tool_use worktree-patch preToolUse \
+  "{\"tool_name\":\"apply_patch\",\"tool_input\":{\"command\":\"$patch\"},\"cwd\":\"$sandbox/.worktrees/wt-smoke\"}" empty
+check_pre_tool_use main-patch preToolUse \
+  "{\"tool_name\":\"apply_patch\",\"tool_input\":{\"command\":\"$patch\"},\"cwd\":\"$sandbox\"}" deny
+check_pre_tool_use invalid-json preToolUse '{' empty
+PATH=/nonexistent check_pre_tool_use no-python preToolUse '{}' empty
 
 echo "STDIN SMOKE PASSED"
