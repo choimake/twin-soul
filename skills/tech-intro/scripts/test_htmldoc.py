@@ -10,7 +10,6 @@ from htmldoc import (
     contains,
     norm_heading,
     visible_text,
-    visible_text_raw,
     walk,
 )
 from testutil import find, parse
@@ -57,10 +56,6 @@ class TextTest(unittest.TestCase):
     def test_visible_text_skips_style_and_script(self) -> None:
         root = parse("<p>前<style>.x{}</style>中<script>c()</script>後</p>")
         self.assertEqual(visible_text(root), "前中後")
-
-    def test_visible_text_raw_keeps_style_and_script(self) -> None:
-        root = parse("<p>a<style>.x{}</style>b<script>c()</script></p>")
-        self.assertEqual(visible_text_raw(root), "a.x{}bc()")
 
     def test_text_node_holds_data(self) -> None:
         self.assertEqual(Text("x").data, "x")

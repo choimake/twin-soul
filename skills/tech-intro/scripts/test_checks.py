@@ -19,13 +19,9 @@ SCRIPT = Path(__file__).resolve().parent / "check-html.py"
 
 # checks.check_html() が呼ぶ順の id
 RULE_ORDER = [
-    "responsive",
     "external",
     "toc-text",
     "banned",
-    "svg-text",
-    "svg-label",
-    "svg-narrow",
     "fig-role",
     "goals",
     "scope",
@@ -42,25 +38,12 @@ EVERY_RULE_HTML = page(
     <h2 id="a">なぜ要るか</h2>
     <p><dfn>node</dfn>、<dfn>topic</dfn>、<dfn>message</dfn>、<dfn>callback</dfn> を定義する。公式の正本を見る。</p>
     <pre><code>step.run("load")</code></pre>
-    <table><tr><td>a</td></tr></table>
-    <svg viewBox="0 0 300 80">
-      <rect x="20" y="10" width="124" height="52"/>
-      <text x="82" y="36" text-anchor="middle">同じプロセス・別プロセス</text>
-    </svg>
-    <svg viewBox="0 0 300 80">
-      <g><rect x="20" y="10" width="60" height="40"/></g><text x="100" y="30" text-anchor="end">ラベル</text>
-    </svg>
-    <svg viewBox="0 0 700 60"><text x="10" y="30">送る</text></svg>
     <h2 id="b">登場人物</h2>
     <h2 id="c">送る側と受け取る側を分けて部品を組み合わせるための通信の仕組みである</h2>
     <section data-agent-skills="たぶんある">
       <h2 id="d">公式 skill</h2><a href="https://example.com/">確かめた場所</a>
     </section>
     <h2 id="x">チェックリスト</h2><h2 id="y">確かめられなかったこと</h2><h3>確認クイズ</h3>
-    """,
-    """
-    .box { border: 1px solid #111; }
-    svg text { font-size: 12px; }
     """,
     toc_html="""<aside class="toc">
       <a href="#a">なぜ要るか</a>
@@ -99,11 +82,10 @@ class CheckHtmlTest(unittest.TestCase):
         ids = [item.split(":", 1)[0] for item in check_html(EVERY_RULE_HTML)]
         self.assertEqual(ids, RULE_ORDER)
 
-    def test_repeated_finding_is_merged(self) -> None:
-        html = PASS_HTML.replace("</article>", "<table></table><table></table></article>")
-        self.assertEqual(
-            check_html(html), ["responsive: 表が横スクロールの枠に入っていない。overflow-x: auto の要素で包む（2箇所）"]
-        )
+    def test_layout_is_left_to_the_author(self) -> None:
+        content = '<table><tr><td>1</td></tr></table><code>x</code>'
+        html = PASS_HTML.replace("</article>", content + "</article>")
+        self.assertEqual(check_html(html), [])
 
 
 class CliTest(unittest.TestCase):

@@ -4,12 +4,10 @@
 1. rules_*.py の合う層に check_xxx() を書く。指摘は「id: 理由」の形で findings に足す
 2. check_html() から呼ぶ。呼んだ順がそのまま出力の順になる
 3. test_rules_*.py に合格と不合格のケースを足す。test_checks.py の EVERY_RULE_HTML と RULE_ORDER にも足す
-4. references/tech-intro-knowledge.md の「点検」にある、スクリプトが見るものの一覧に足す
 """
 
 from __future__ import annotations
 
-from css import parse_sheet, style_text
 from htmldoc import DocParser
 from rules_content import (
     check_agent_skills,
@@ -20,27 +18,17 @@ from rules_content import (
     check_terms,
     check_volume,
 )
-from rules_figures import (
-    check_fig_roles,
-    check_svg_label,
-    check_svg_narrow,
-    check_svg_text,
-)
-from rules_layout import check_external, check_responsive, check_toc
+from rules_figures import check_fig_roles
+from rules_layout import check_external, check_toc
 
 
 def check_html(html: str) -> list[str]:
     parser = DocParser()
     parser.feed(html)
-    sheet = parse_sheet(style_text(parser.root))
     findings: list[str] = []
-    check_responsive(parser.root, sheet, findings)
     check_external(html, findings)
     check_toc(parser.root, findings)
     check_banned(parser.root, findings)
-    check_svg_text(parser.root, sheet, findings)
-    check_svg_label(parser.root, sheet, findings)
-    check_svg_narrow(parser.root, sheet, findings)
     check_fig_roles(parser.root, findings)
     check_goals(parser.root, findings)
     check_scope(parser.root, findings)
