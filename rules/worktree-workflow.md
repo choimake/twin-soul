@@ -68,6 +68,12 @@ git worktree add .worktrees/wt-<name> -b <scope>/<short-name>
 cd .worktrees/wt-<name>
 git add <files>
 git commit -m "<scope>: 説明"
+mise run ci:lint:gitleaks
+```
+
+検査に成功した場合だけ push する。
+
+```bash
 git push -u origin <scope>/<short-name>
 ```
 
@@ -108,14 +114,22 @@ gh pr view <PR 番号> --json state,mergeCommit
 ```bash
 cd <root-path>
 git pull origin main
-git worktree remove .worktrees/wt-<name>
-git branch -D <scope>/<short-name>
 git remote prune origin
 ```
 
-squash マージしたブランチは `-d` だと断られることがあるので、PR がマージ済みだと確かめてから `-D` で消す。
+Codex はここまで。worktree とローカルブランチの削除は行わず、残した名前を伝える。
+
+手元のターミナルで片付けるときは、対象の PR がマージ済みで、`headRefOid` が手元のブランチの先端と一致するか確かめる。未コミットの変更や残したい未追跡・無視ファイルがあれば残す。
+
+```bash
+git worktree remove .worktrees/wt-<name>
+```
+
+削除に成功し、先端が変わっていない場合だけ `git branch -D <scope>/<short-name>` で消す。squash マージ後は `-d` だと断られることがある。
 
 ### 定期クリーンアップ
+
+手元のターミナルで行う。
 
 ```bash
 git worktree prune
