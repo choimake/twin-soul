@@ -36,5 +36,6 @@
 - [0014-use-yaml-config-and-bundled-runner-for-multi-model-debate.md](0014-use-yaml-config-and-bundled-runner-for-multi-model-debate.md) - `multi-model-debate` の設定を YAML にし、議論役の呼び出しを同梱スクリプトで時間の上限付きにする判断
 - [0015-allow-agent-push-pr-create-and-merge-without-confirmation.md](0015-allow-agent-push-pr-create-and-merge-without-confirmation.md) - 作業ブランチへの push、PR 作成、CI が通った PR のマージをエージェントが確認なしで行う判断
 - [0016-allow-editing-gitignored-files-on-main-checkout.md](0016-allow-editing-gitignored-files-on-main-checkout.md) - gitignore 済みのファイルは main checkout で編集してよいとする判断
+- [0017-reuse-verification-loop-agents.md](0017-reuse-verification-loop-agents.md) - 検証ループで役割ごとに担当を継続する判断
 
 DR を作るか迷う場合は [../rules/when-to-create-decision-records.md](../rules/when-to-create-decision-records.md) を参照する。
