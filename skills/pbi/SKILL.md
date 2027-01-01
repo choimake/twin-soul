@@ -12,6 +12,6 @@ description: >-
 - 既存の PBI は、改稿などの指定がなければレビューする。対象が曖昧なら確認する。
 - 保存を頼まれたときだけ指定先へ書き、パスを伝える。保存先がなければ書く前に尋ねる。
 
-[判断基準](references/pbi-knowledge.md) と [レビュー観点](references/rules/) に照らし、下書きの重大な漏れは直し、本文を返す。レビューでは、実際の指摘を重大・提案・任意の順に示す。指摘がなければ一言でよい。
+下書きには依頼のないレビュー報告を添えない。レビューでは [判断基準](references/pbi-knowledge.md) を使い、重大・提案・任意の順に指摘する。問題がなければ一言でよい。具体例や例外に迷ったときだけ [該当する観点](references/rules/) を読む。
 
 書式の参考に [PBI の例](assets/pbi-template.md) と [レビュー例](assets/review-output-template.md) がある。

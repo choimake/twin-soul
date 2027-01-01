@@ -28,13 +28,17 @@ def page(body: str, *, toc_html: str | None = None, head_extra: str = "") -> str
 
 PASS_HTML = page(
     """
+    <ul data-goals><li>処理の流れを説明できる</li></ul>
+    <details data-scope>対象と前提</details>
     <h2 id="why">なぜ要るか</h2>
-    <figure data-fig="resume">
+    <figure>
     <svg viewBox="0 0 260 60">
       <line x1="90" y1="30" x2="160" y2="30"/>
       <rect x="10" y="10" width="80" height="40"/>
       <rect x="160" y="10" width="80" height="40"/>
     </svg>
     </figure>
+    <details><a href="https://example.com/">出典</a></details>
+    <div data-quiz>どこに送る？<button>次の箱</button><button>最初の箱</button></div>
     """,
 )

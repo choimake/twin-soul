@@ -39,6 +39,6 @@ should_reject_save_when_user_lacks_write_permission
 
 関連:
 
-- ケース列挙と足さない 3 種は [test-generation.md](test-generation.md)
+- テストの効き目の確認は [test-generation.md](test-generation.md)
 - assertion の強さは [test-evaluation.md](test-evaluation.md)
 - 実装詳細への密結合は [test-smells.md](test-smells.md) の観点と合わせて見る
