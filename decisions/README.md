@@ -37,5 +37,6 @@
 - [0015-allow-agent-push-pr-create-and-merge-without-confirmation.md](0015-allow-agent-push-pr-create-and-merge-without-confirmation.md) - 作業ブランチへの push、PR 作成、CI が通った PR のマージをエージェントが確認なしで行う判断
 - [0016-allow-editing-gitignored-files-on-main-checkout.md](0016-allow-editing-gitignored-files-on-main-checkout.md) - gitignore 済みのファイルは main checkout で編集してよいとする判断
 - [0017-reuse-verification-loop-agents.md](0017-reuse-verification-loop-agents.md) - 検証ループで役割ごとに担当を継続する判断
+- [0018-count-independent-investigations.md](0018-count-independent-investigations.md) - 合議調査で根拠の補足と独立票の追加を分ける判断
 
 DR を作るか迷う場合は [../rules/when-to-create-decision-records.md](../rules/when-to-create-decision-records.md) を参照する。

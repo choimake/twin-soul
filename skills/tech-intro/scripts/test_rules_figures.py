@@ -1,30 +1,23 @@
-"""rules_figures.py のテスト。実行: python3 -I -m unittest discover -s skills/tech-intro/scripts"""
-
-from __future__ import annotations
+"""図の有無の検査。"""
 
 import unittest
 
-from rules_figures import check_fig_roles
+from rules_figures import check_figure
 from testutil import parse
 
 
-H2X4 = "<h2>a</h2><h2>b</h2><h2>c</h2><h2>d</h2>"
+class FigureTest(unittest.TestCase):
+    def test_missing_or_empty_figure(self) -> None:
+        for html in ('<p data-fig-skip="what need cast resume struct branch"></p>',
+                     '<figure><figcaption>説明だけ</figcaption><svg></svg></figure>'):
+            with self.subTest(html=html):
+                findings = []
+                check_figure(parse(html), findings)
+                self.assertEqual(findings, ["figure: 主な動きを示す図（figure）が無い"])
 
-
-class FigRolesTest(unittest.TestCase):
-    def run_rule(self, html: str) -> list[str]:
-        root = parse(html)
-        findings: list[str] = []
-        check_fig_roles(root, findings)
-        return findings
-
-    def test_short_page_is_not_checked(self) -> None:
-        self.assertEqual(self.run_rule("<h2>a</h2><h2>b</h2><h2>c</h2>"), [])
-
-    def test_all_roles_present_or_skipped_passes(self) -> None:
-        html = H2X4 + '<figure data-fig="what"></figure><figure data-fig="need"></figure><p data-fig-skip="cast, resume struct branch"></p>'
-        self.assertEqual(self.run_rule(html), [])
-
-    def test_missing_roles_fail(self) -> None:
-        html = H2X4 + '<figure data-fig="what"></figure><p data-fig-skip="need"></p>'
-        self.assertEqual(self.run_rule(html), ["fig-role: 図が無い役がある: cast, resume, struct, branch。話題が無くて省くなら、data-fig-skip にその役を書く"])
+    def test_figure_can_use_svg_or_html(self) -> None:
+        for content in ('<svg><path d="M0 0L10 10"/></svg>', '<div>A → B</div>', '<pre>A → B</pre>'):
+            with self.subTest(content=content):
+                findings = []
+                check_figure(parse("<figure>" + content + "</figure>"), findings)
+                self.assertEqual(findings, [])

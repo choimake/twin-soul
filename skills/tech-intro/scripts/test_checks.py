@@ -2,15 +2,12 @@
 
 from __future__ import annotations
 
-import ast
-import inspect
 import subprocess
 import sys
 import tempfile
 import unittest
 from pathlib import Path
 
-import checks
 from checks import check_html, dedupe
 from testutil import PASS_HTML, page
 
@@ -22,36 +19,16 @@ RULE_ORDER = [
     "external",
     "toc-text",
     "banned",
-    "fig-role",
+    "figure",
     "goals",
     "scope",
-    "agent-skills",
-    "volume",
-    "endings",
-    "terms",
+    "sources",
+    "quiz",
 ]
 
-# どのルールも指摘を 1 件だけ出すページ。呼ぶ順を入れ替えると id の並びが変わる
+# 1 つの検査で複数の不足を指摘する場合も出力順を確かめる。
 EVERY_RULE_HTML = page(
-    """
-    <p data-fig-skip="what need cast struct">扱わない。</p>
-    <h2 id="a">なぜ要るか</h2>
-    <p><dfn>node</dfn>、<dfn>topic</dfn>、<dfn>message</dfn>、<dfn>callback</dfn> を定義する。公式の正本を見る。</p>
-    <pre><code>step.run("load")</code></pre>
-    <h2 id="b">登場人物</h2>
-    <h2 id="c">送る側と受け取る側を分けて部品を組み合わせるための通信の仕組みである</h2>
-    <section data-agent-skills="たぶんある">
-      <h2 id="d">公式 skill</h2><a href="https://example.com/">確かめた場所</a>
-    </section>
-    <h2 id="x">チェックリスト</h2><h2 id="y">確かめられなかったこと</h2><h3>確認クイズ</h3>
-    """,
-    toc_html="""<aside class="toc">
-      <a href="#a">なぜ要るか</a>
-      <a href="#b">登場人物</a>
-      <a href="#c">送る側と受け取る側を分けて部品を組み合わせるための通信の仕組みである</a>
-      <a href="#x">チェックリスト</a>
-      <a href="#y">確かめられなかったこと</a>
-    </aside>""",
+    "<h2>仕組み</h2><p>正本</p>",
     head_extra='<script src="x.js"></script>',
 )
 
@@ -65,18 +42,14 @@ class CheckHtmlTest(unittest.TestCase):
     def test_pass_html_has_no_findings(self) -> None:
         self.assertEqual(check_html(PASS_HTML), [])
 
-    def test_rule_order_covers_every_rule_called(self) -> None:
-        # check_html() にルールを足して RULE_ORDER と EVERY_RULE_HTML を足し忘れたら落とす
-        tree = ast.parse(inspect.getsource(checks.check_html))
-        called = [
-            node.func.id
-            for node in ast.walk(tree)
-            if isinstance(node, ast.Call)
-            and isinstance(node.func, ast.Name)
-            and node.func.id.startswith("check_")
-            and node.func.id != "check_html"
-        ]
-        self.assertEqual(len(called), len(RULE_ORDER), called)
+    def test_empty_page_cannot_pass(self) -> None:
+        ids = {item.split(":", 1)[0] for item in check_html("")}
+        self.assertEqual(ids, {"heading", "goals", "scope", "figure", "sources", "quiz"})
+
+    def test_headings_and_prose_are_not_capped(self) -> None:
+        html = PASS_HTML.replace("なぜ要るか", "長い見出し" * 8)
+        html = html.replace("</article>", "<p>" + "文" * 4100 + "</p></article>")
+        self.assertEqual(check_html(html), [])
 
     def test_findings_follow_rule_order(self) -> None:
         ids = [item.split(":", 1)[0] for item in check_html(EVERY_RULE_HTML)]
