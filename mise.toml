@@ -35,9 +35,13 @@ run = "python3 skills/verification-loop/scripts/test_check_evidence.py && python
 description = "skills/ を APM で .claude/skills/ と .agents/skills/ に展開する"
 run = "bash scripts/sync-skills.sh"
 
+[tasks."skills:check"]
+description = "展開済みの skill と skills/ の差分を読み取りだけで確認する"
+run = "python3 -I scripts/skills_sync.py --check"
+
 [tasks."ci:apm"]
-description = "APM で skill を同期し（gitignore された展開先を生成）、audit する"
-run = "bash scripts/sync-skills.sh && apm audit --ci --no-policy"
+description = "一時プロジェクトで APM の展開と監査を確認してから同期する"
+run = "bash scripts/sync-skills.sh"
 
 [tasks."ci:lint:typos"]
 description = "typos でスペルミスを検出する"
@@ -61,7 +65,7 @@ run = "python3 scripts/ci/check-doc-consistency.py"
 
 [tasks."ci:lint"]
 description = "静的チェックをまとめて実行する"
-run = "bash skills/mise-guide/scripts/check-tool-pins.sh && gitleaks git . --verbose && actionlint && bash scripts/ci/run-shellcheck.sh && python3 scripts/hooks/guard-main-checkout.py --self-test && bash scripts/hooks/smoke-hook-stdin.sh && typos && lychee --no-progress . && python3 scripts/ci/check-doc-consistency.py && python3 skills/verification-loop/scripts/test_check_evidence.py && python3 skills/verification-loop/scripts/test_watch_round.py && python3 -m unittest discover -s skills/tech-intro/scripts && bash skills/mise-guide/scripts/run-check-tool-pins-tests.sh"
+run = "bash skills/mise-guide/scripts/check-tool-pins.sh && gitleaks git . --verbose && actionlint && bash scripts/ci/run-shellcheck.sh && python3 -m unittest discover -s scripts && python3 scripts/hooks/guard-main-checkout.py --self-test && bash scripts/hooks/smoke-hook-stdin.sh && typos && lychee --no-progress . && python3 scripts/ci/check-doc-consistency.py && python3 skills/verification-loop/scripts/test_check_evidence.py && python3 skills/verification-loop/scripts/test_watch_round.py && python3 -m unittest discover -s skills/tech-intro/scripts && bash skills/mise-guide/scripts/run-check-tool-pins-tests.sh"
 
 [tasks."ci:act"]
 description = "act で CI の lint job をローカルで実行する（Docker が必要。追加引数例: mise run ci:act -- -v）"

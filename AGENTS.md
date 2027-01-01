@@ -80,7 +80,7 @@ hook に移すのは、例外がなく、許可か拒否かではっきり分か
 ## 変更手順
 
 1. `skills/`、`rules/`、`AGENTS.md`、必要なら `specs/` を編集する
-2. このリポジトリで `mise run ci:lint`、`mise run ci:apm` を実行して静的チェックと APM 配布前提を確認する（`ci:apm` は展開先を実際に同期したうえで audit する）
+2. このリポジトリで `mise run ci:lint`、`mise run ci:apm` を実行する。`ci:apm` は一時プロジェクトで APM の展開・監査・内容の照合を済ませてから同期する
 3. skill を使っている利用先リポジトリでは `apm update` を実行する（確認プロンプトを出さずに回すときは `apm update --yes`）
 4. README や補助資料が古くなったら更新する
 
@@ -90,7 +90,7 @@ hook に移すのは、例外がなく、許可か拒否かではっきり分か
 - `skills/<skill-name>/` は APM の subdirectory package として個別に導入する
 - Cursor 向け skill は APM 標準の `.agents/skills/` へ展開される
 - Claude Code 向け skill は APM 標準の `.claude/skills/` へ展開される
-- このリポジトリ自身の展開先は、`skills/` を変えても自動では変わらない。`mise run skills:sync` で同期する
+- このリポジトリ自身の展開先は checkout ごとに独立している。`mise run skills:check` で差分を確認し、`mise run skills:sync` で同期する
 
 ## 完了条件
 

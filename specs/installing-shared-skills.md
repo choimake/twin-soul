@@ -86,7 +86,9 @@ dependencies:
 mise run skills:sync
 ```
 
-[`scripts/sync-skills.sh`](../scripts/sync-skills.sh) が展開先を空にし、作業中の `skills/` の写しを APM で入れ直す。
+[`scripts/sync-skills.sh`](../scripts/sync-skills.sh) は [同期スクリプト](../scripts/skills_sync.py) を呼ぶ。`.local/` 内の一時プロジェクトで APM の展開と監査を行い、両方のコピーが `skills/` と一致したら差し替える。片方の差し替えに失敗したら、先に移動したものも元に戻す。ルートの lockfile には触れない。
+
+`mise run skills:check` は同期せず、補助ファイルも含めて比較する。Python のキャッシュと `.DS_Store` は無視する。比較対象は今いる checkout で、worktree 側での同期は main checkout に反映されない。
 
 ## 管理方式
 
@@ -114,7 +116,7 @@ skill 内の `references/`、`assets/`、`scripts/` などの下位構成は展�
 ## 更新フロー
 
 1. `twin-soul` 側の `skills/` を更新する
-2. このリポジトリで `mise run ci:apm` を実行する（skill を展開先に同期してから audit する）
+2. このリポジトリで `mise run ci:apm` を実行する（一時プロジェクトで audit と照合を通してから同期する）
 3. 利用先リポジトリごとに `apm update` を実行する（確認プロンプトを出さずに回すときは `apm update --yes`）
 
 ## トラブルシューティング

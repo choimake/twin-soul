@@ -20,6 +20,8 @@ mise install
 
 ## 検証
 
+skill の振る舞いを変えるときは、[同じ依頼で変更前後を比べる](specs/skill-regression.md)ところから始めます。モデルを使う比較はローカルで行い、CI ではスクリプトと配布物を検査します。
+
 プルリクエストを開く前に、ローカルで次を実行します。
 
 ```bash
@@ -27,16 +29,19 @@ mise run ci:lint
 mise run ci:apm
 ```
 
-手元のエージェントに今の `skills/` を使わせたいときは、展開済み `skill` のコピーを同期します。`apm install` だけでは展開されません。
+worktree で CI を通しても、main checkout のコピーは更新されません。手元のエージェントが使う checkout で、まず `mise run skills:check` を実行します。未展開・余分・内容の違う skill があれば名前を表示して終了コード 1 を返します。APM が未導入なら `python3 -I scripts/skills_sync.py --check` でも確認できます。
+
+差分があるときは次のコマンドで同期します。ディレクトリの移動や削除が制限されている環境では、手元のターミナルで実行します。
 
 ```bash
 mise run skills:sync
+mise run skills:check
 ```
 
 期待結果:
 
 - [`mise.toml`](mise.toml) の `ci:lint` にある検査がすべて成功する
-- APM の `skill` 同期（`mise run skills:sync` と同じ処理）と監査が成功する
+- APM の監査と同期が成功し、両方の展開先が `skills/` と一致する
 - このリポジトリでは組織共通の APM 監査ポリシーを使わないため、`--no-policy` を指定する
 - 生成された `skill` ディレクトリは `skills/` から再生成でき、Git 管理外のまま残る
 
